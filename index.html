@@ -14,7 +14,7 @@ html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;background:radial-gradient(120% 60% at 50% 0,#173a63 0,var(--bg) 70%) no-repeat,var(--bg)}
 main{max-width:580px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-header svg{flex:none}
+.logo{flex:none;background:#fff;border-radius:14px;padding:4px 6px;display:grid;place-items:center}.logo img{display:block;height:44px;width:auto}
 h1{font-size:24px;line-height:1.1;margin:0;font-weight:800}
 .team{color:var(--soft);font-size:14px}
 .hero{background:var(--card);border-radius:20px;padding:22px 20px 18px;border:1px solid var(--line);position:relative;overflow:hidden}
@@ -76,8 +76,8 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <body>
 <main>
 <header>
-  <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffd23f"/><path d="M24.5 7 12 25h9l-2.5 12L32 19h-9.2z" fill="#0b1b2e"/></svg>
-  <div><h1>Repos d'astreinte</h1><div class="team">Équipe électrique · Storengy Chémery</div></div>
+  <div class="logo"><img src="storengy.png" alt="Storengy"></div>
+  <div><h1>Repos d'astreinte</h1><div class="team">Équipe électrique · Chémery</div></div>
 </header>
 
 <section class="hero" id="hero" aria-live="polite"></section>
