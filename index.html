@@ -3,99 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Repos astreinte</title>
-<meta name="claude:search" content="Calculatrice qui donne l'heure de reprise du travail après une nuit d'astreinte, avec la règle des 11 heures de repos consécutif. On choisit la fin du poste, chaque intervention et l'heure d'embauche par pas de 15 minutes, et la page affiche l'heure de reprise et le décalage. Interface sobre aux couleurs de Teams, avec une frise horaire.">
+<title>Repos d'astreinte</title>
+<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne l'heure de reprise du travail après une nuit d'astreinte, avec la règle des 11 heures de repos consécutif. On règle la fin du poste, chaque intervention et l'heure d'embauche par quarts d'heure, et un grand cadran affiche l'heure de reprise et le décalage. Thème nuit bleu profond avec un accent jaune électrique.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#1f1f1f);--card:light-dark(#fff,#292929);--ink:light-dark(#242424,#f0f0f0);--soft:light-dark(#616161,#adadad);--line:light-dark(#e0e0e0,#3d3d3d);--acc:light-dark(#5b5fc7,#7f85f5);--late:light-dark(#c4314b,#f1707b);--latebg:light-dark(#fdf3f4,#3e1f25);--ok:light-dark(#237b4b,#6ccb5f);--okbg:light-dark(#f1faf1,#1e3320)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b1b2e;--bg2:#10263f;--card:#142e4c;--line:#25476d;--ink:#f4f7fb;--soft:#9fb4cc;--volt:#ffd23f;--ok:#4ade80;--late:#ff7a59}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
-main{max-width:980px;margin:0 auto;padding:16px 16px 40px}
-h1{font-size:clamp(24px,4.5vw,32px);line-height:1.15;margin:4px 0 4px;font-weight:600}
-h2{font-size:16px;margin:0 0 12px;font-weight:600}
-p{margin:0 0 8px}
-.sub{color:var(--soft);margin-bottom:16px}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
-.card{background:var(--card);border-radius:8px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.f{margin-bottom:14px}
-label,.lbl{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-.hint{font-weight:400;color:var(--soft)}
-select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-bottom:2px solid var(--soft);border-radius:4px;padding:8px 10px;min-height:44px}
-input{width:100%}
-select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.tp{display:inline-flex;align-items:center;gap:4px}
-.tp select{width:76px;text-align:center}
-.tp b{font-weight:600}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.iv{border-top:1px solid var(--line);padding:12px 0 4px}
-.ivh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
-.ivh strong{color:var(--acc)}
-.ivh span{color:var(--soft);font-size:14px;margin-left:auto}
-.ivr{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
-.ivr small{display:block;color:var(--soft);font-size:13px;min-height:18px}
-button{font:inherit;font-weight:600;cursor:pointer;border-radius:4px;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button.del{border:0;background:none;color:var(--soft);font-weight:400;padding:0 8px;min-height:36px}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.res .head{background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;padding:14px 16px}
-.res.late .head{background:var(--latebg);border-color:var(--late)}
-.big{font-size:clamp(46px,10vw,64px);font-weight:700;line-height:1;margin:6px 0 4px}
-.date{color:var(--soft);font-size:16px}
-.tag{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--ok);color:#fff}
-.late .tag{background:var(--late)}
-.why{margin-top:12px}
-.why strong{font-weight:600}
-.warn{color:var(--late);font-weight:600;margin-top:8px}
-.tl{position:relative;height:28px;background:var(--bg);border-radius:4px;margin:16px 0 2px;overflow:hidden}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;background:radial-gradient(120% 60% at 50% 0,#173a63 0,var(--bg) 70%) no-repeat,var(--bg)}
+main{max-width:580px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header svg{flex:none}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:800}
+.team{color:var(--soft);font-size:14px}
+.hero{background:var(--card);border-radius:20px;padding:22px 20px 18px;border:1px solid var(--line);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--ok)}
+.hero.late::before{background:var(--late)}
+.k{font-size:14px;color:var(--soft);font-weight:600}
+.big{font-size:clamp(64px,19vw,96px);font-weight:800;line-height:.95;letter-spacing:-.02em;margin:6px 0 2px;color:var(--volt);font-variant-numeric:tabular-nums}
+.day{font-size:17px;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px;background:rgba(74,222,128,.15);color:var(--ok)}
+.late .chip{background:rgba(255,122,89,.15);color:var(--late)}
+.why{margin:12px 0 0;color:var(--soft)}
+.why b{color:var(--ink)}
+.tl{position:relative;height:14px;border-radius:99px;background:var(--bg2);margin:18px 0 4px;overflow:hidden}
 .tl i{position:absolute;top:0;bottom:0}
 .tl .w{background:var(--late)}
-.tl .r{background:var(--ok);opacity:.55}
-.tl .e{width:3px;background:var(--acc)}
-.ticks{position:relative;height:20px;font-size:13px;color:var(--soft)}
+.tl .r{background:var(--ok);opacity:.7}
+.tl .e{width:3px;background:var(--volt)}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--soft)}
 .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:4px}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
-#copied{color:var(--ok);font-size:14px;align-self:center}
-details{margin-top:16px}
-summary{cursor:pointer;font-weight:600;min-height:28px}
-details ul{padding-left:20px;margin:8px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.step{margin-top:22px}
+.sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--volt);color:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center;transform:translateY(5px)}
+h2{font-size:18px;margin:0;font-weight:700}
+.sh small{color:var(--soft);font-size:14px;margin-left:auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tp select{appearance:none;-webkit-appearance:none;font:inherit;font-size:22px;font-weight:700;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;width:78px;text-align:center;text-align-last:center;padding:0 6px;cursor:pointer}
+.tp .hh{font-size:20px;font-weight:700;color:var(--soft)}
+.q{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.q button{font:inherit;font-weight:700;font-size:16px;color:var(--soft);background:none;border:0;border-radius:9px;min-width:46px;min-height:40px;cursor:pointer}
+.q button[aria-pressed=true]{background:var(--volt);color:var(--bg)}
+.iv{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.iv:first-child{border-top:0;padding-top:0}
+.ivh{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-weight:700}
+.tp-wrap{display:flex;align-items:center;gap:8px}
+.ivh .d{order:3;width:100%;color:var(--soft);font-weight:600;font-size:14px}
+.ivh .x{margin-left:auto;font:inherit;font-size:14px;color:var(--soft);background:none;border:0;min-height:36px;padding:0 6px;cursor:pointer;text-decoration:underline}
+.lbl{display:inline-block;width:34px;color:var(--soft);font-size:14px;font-weight:600}
+.empty{color:var(--soft);margin:0}
+.add{width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:16px;color:var(--volt);background:transparent;border:2px dashed var(--line);border-radius:14px;min-height:52px;cursor:pointer}
+.add:hover{border-color:var(--volt)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{flex:1 1 160px;font:inherit;font-weight:700;font-size:16px;min-height:48px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--volt);border-color:var(--volt);color:var(--bg)}
+#msg{width:100%;text-align:center;color:var(--ok);font-size:14px;min-height:20px}
+.date{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.date input{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 12px;color-scheme:dark}
+details{margin-top:22px;color:var(--soft)}
+summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
+details ul{padding-left:20px}
+.warn{color:var(--late);font-weight:700;margin:10px 0 0}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+@media(max-width:420px){.tp{gap:6px;flex-wrap:nowrap}.tp select{width:60px;font-size:20px}.q button{min-width:38px}.lbl{width:22px}.tp-wrap{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-<h1>Heure de reprise après astreinte</h1>
-<p class="sub">Règle appliquée : 11 h de repos consécutif. Les heures se choisissent par quarts d'heure.</p>
+<header>
+  <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#ffd23f"/><path d="M24.5 7 12 25h9l-2.5 12L32 19h-9.2z" fill="#0b1b2e"/></svg>
+  <div><h1>Repos d'astreinte</h1><div class="team">Équipe électrique · Storengy Chémery</div></div>
+</header>
 
-<div class="grid">
-<div class="card">
-  <h2>La journée</h2>
-  <div class="two">
-    <div class="f"><label for="date">Début d'astreinte</label><input type="date" id="date"></div>
-    <div class="f"><span class="lbl">Fin du poste <span class="hint">(veille)</span></span><span id="tp-fin"></span></div>
-    <div class="f"><span class="lbl">Embauche normale</span><span id="tp-emb"></span></div>
-  </div>
-  <h2 style="margin-top:4px">Interventions</h2>
-  <div id="ivs"></div>
-  <div class="btns">
-    <button class="pri" id="add">+ Ajouter une intervention</button>
-    <button id="reset">Nouvelle astreinte</button>
-  </div>
+<section class="hero" id="hero" aria-live="polite"></section>
+
+<div class="step">
+  <div class="sh"><span class="n">1</span><h2>Fin de ton poste</h2><small>la veille</small></div>
+  <div class="box"><div class="date"><span class="lbl">Le</span><input type="date" id="date" aria-label="Date du début d'astreinte"></div>
+  <div style="height:10px"></div><div id="tp-fin"></div></div>
 </div>
 
-<div class="card res" id="res">
-  <div id="out"></div>
-  <div class="btns"><button id="copy">Copier le résultat</button><span id="copied" role="status"></span></div>
-</div>
+<div class="step">
+  <div class="sh"><span class="n">2</span><h2>Tes interventions</h2><small id="tot"></small></div>
+  <div class="box"><div id="ivs"></div></div>
+  <button class="add" id="add">+ Ajouter une intervention</button>
 </div>
 
-<details class="card">
+<div class="step">
+  <div class="sh"><span class="n">3</span><h2>Ton embauche normale</h2></div>
+  <div class="box"><div id="tp-emb"></div></div>
+</div>
+
+<div class="row">
+  <button class="btn pri" id="copy">Copier le résultat</button>
+  <button class="btn" id="reset">Nouvelle astreinte</button>
+  <div id="msg" role="status"></div>
+</div>
+
+<details>
 <summary>Comment c'est calculé</summary>
 <ul>
 <li>Chaque intervention interrompt le repos. Les 11 h repartent de zéro à la fin de la dernière intervention.</li>
-<li>Reprise = fin de la dernière intervention + 11 h. Si cela tombe avant l'embauche normale, la reprise se fait à l'heure normale.</li>
-<li>Si 11 h de repos d'affilée ont déjà été prises (après la fin du poste ou entre deux interventions), le repos est acquis : reprise à l'heure normale.</li>
-<li>Le passage de minuit est géré automatiquement, à condition de saisir les interventions dans l'ordre.</li>
+<li>Reprise = fin de la dernière intervention + 11 h. Si c'est avant ton embauche normale, tu reprends à l'heure normale.</li>
+<li>Si tu as déjà eu 11 h de repos d'affilée (après ton poste ou entre deux interventions), le repos est acquis : reprise à l'heure normale.</li>
+<li>Le passage de minuit est automatique. Saisis les interventions dans l'ordre.</li>
 </ul>
 </details>
 </main>
@@ -110,7 +126,7 @@ function calc(S){
   const place=t=>{let a=mins(t);if(cur!=null){a+=Math.floor(cur/1440)*1440;while(a<cur)a+=1440}cur=a;return a};
   const fin=S.fin?place(S.fin):null;
   const ivs=S.iv.filter(x=>x.d&&x.f).map(x=>{const d=place(x.d),f=place(x.f);return{d,f}});
-  if(!S.emb)return{err:"Choisissez l'heure d'embauche normale."};
+  if(!S.emb)return{err:"Choisis l'heure d'embauche normale."};
   const ref=fin!=null?fin:ivs.length?ivs[0].d:null;
   let emb=mins(S.emb);
   if(ref!=null){emb+=Math.floor(ref/1440)*1440;while(emb<=ref)emb+=1440}
@@ -120,93 +136,102 @@ function calc(S){
   const lastEnd=ivs[ivs.length-1].f;
   const reprise=acquired?Math.max(emb,lastEnd):Math.max(emb,lastEnd+R);
   const span=lastEnd-(ref??0);
-  return{fin,ivs,emb,reprise,delay:reprise-emb,acquired,lastEnd,warn:span>1440?"Les interventions s'étalent sur plus de 24 h. Vérifiez qu'elles sont saisies dans l'ordre.":null};
+  return{fin,ivs,emb,reprise,delay:reprise-emb,acquired,lastEnd,warn:span>1440?"Les interventions s'étalent sur plus de 24 h : vérifie qu'elles sont dans l'ordre.":null};
 }
 /*endcalc*/
 
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const KEY='astreinte-repos-v1';
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const defDate=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return ymd(d)};
+const KEY='astreinte-repos-v2';
 const q15=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);const r=Math.round(m/15)*15;return pad((h+(r==60?1:0))%24)+':'+pad(r%60)};
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.iv))S={date:today(),fin:'17:00',emb:'08:00',iv:[{d:'23:15',f:'00:30'},{d:'03:45',f:'04:15'}]};
-S.fin=q15(S.fin);S.emb=q15(S.emb);S.iv.forEach(v=>{v.d=q15(v.d);v.f=q15(v.f)});
+try{S=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem('astreinte-repos-v1'))}catch(e){}
+if(!S||!Array.isArray(S.iv))S={fin:'17:00',emb:'08:00',iv:[{d:'23:15',f:'00:30'},{d:'03:45',f:'04:15'}]};
+S.fin=q15(S.fin)||'17:00';S.emb=q15(S.emb)||'08:00';S.iv.forEach(v=>{v.d=q15(v.d);v.f=q15(v.f)});
+S.date=defDate();
 
-const H=Array.from({length:24},(_,i)=>pad(i)),M=['00','15','30','45'];
-function tp(key,val,label){
-  const[h,m]=val?val.split(':'):['',''];
-  const o=(arr,sel)=>arr.map(x=>`<option${x===sel?' selected':''}>${x}</option>`).join('');
-  return `<span class="tp" data-key="${key}"><select aria-label="${label} : heure" data-p="h"><option value="">--</option>${o(H,h)}</select><b>h</b><select aria-label="${label} : minutes" data-p="m">${o(M,m||'00')}</select></span>`;
+const H=Array.from({length:24},(_,i)=>pad(i)),Q=['00','15','30','45'];
+function tp(key,val,label,optional){
+  const[h,m]=val?val.split(':'):['','00'];
+  return `<div class="tp" data-key="${key}">
+    <select aria-label="${label}, heure">${optional?'<option value="">--</option>':''}${H.map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select><span class="hh">h</span>
+    <span class="q" role="group" aria-label="${label}, minutes">${Q.map(x=>`<button type="button" data-q="${x}" aria-pressed="${x===m}">${x}</button>`).join('')}</span>
+  </div>`;
 }
-function readTp(el){const h=el.querySelector('[data-p=h]').value,m=el.querySelector('[data-p=m]').value;return h?h+':'+m:''}
+function readTp(el){const h=el.querySelector('select').value,m=el.querySelector('[aria-pressed=true]').dataset.q;return h?h+':'+m:''}
+function setVal(key,v){if(key==='fin'||key==='emb')S[key]=v;else S.iv[+key.slice(1)][key[0]]=v}
 
-const toDate=a=>{const[y,m,d]=(S.date||today()).split('-').map(Number);return new Date(y,m-1,d,0,a)};
+const toDate=a=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d,0,a)};
 const hm=a=>{const d=toDate(a);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hh=a=>{const d=toDate(a);return d.getHours()+' h'};
 const day=a=>toDate(a).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const dshort=a=>toDate(a).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
 const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+pad(r):'')):r+' min'};
 let lastText='';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{const{date,...rest}=S;localStorage.setItem(KEY,JSON.stringify(rest))}catch(e){}}
 
 function renderStatic(){
-  $('date').value=S.date||today();
+  $('date').value=S.date;
   $('tp-fin').innerHTML=tp('fin',S.fin,'Fin du poste');
   $('tp-emb').innerHTML=tp('emb',S.emb,'Embauche normale');
 }
 function renderIvs(){
-  $('ivs').innerHTML=S.iv.map((v,i)=>`<div class="iv">
-    <div class="ivh"><strong>Intervention ${i+1}</strong><span id="du${i}"></span><button class="del" data-del="${i}" aria-label="Supprimer l'intervention ${i+1}">Supprimer</button></div>
-    <div class="ivr">
-      <div><span class="lbl">Début</span>${tp('d'+i,v.d,'Début intervention '+(i+1))}<small id="sd${i}"></small></div>
-      <div><span class="lbl">Fin</span>${tp('f'+i,v.f,'Fin intervention '+(i+1))}<small id="sf${i}"></small></div>
-    </div></div>`).join('');
+  $('ivs').innerHTML=S.iv.length?S.iv.map((v,i)=>`<div class="iv">
+    <div class="ivh">Intervention ${i+1}<span class="d" id="du${i}"></span><button class="x" data-del="${i}" aria-label="Supprimer l'intervention ${i+1}">Supprimer</button></div>
+    <div class="tp-wrap"><span class="lbl">De</span>${tp('d'+i,v.d,'Début intervention '+(i+1),true).replace('<div class="tp"','<div class="tp" style="display:inline-flex"')}</div>
+    <div class="tp-wrap"><span class="lbl">À</span>${tp('f'+i,v.f,'Fin intervention '+(i+1),true).replace('<div class="tp"','<div class="tp" style="display:inline-flex"')}</div>
+  </div>`).join(''):'<p class="empty">Aucune intervention. Ajoute-les une par une, dans l\'ordre.</p>';
 }
 
 function render(){
   save();
-  const r=calc(S),out=$('out');
+  const r=calc(S),out=$('hero');
   if(r.err){out.innerHTML='<p class="warn"></p>';out.firstChild.textContent=r.err;lastText='';return}
-  let j=0;
-  S.iv.forEach((v,i)=>{const a=$('sd'+i),b=$('sf'+i),c=$('du'+i);if(v.d&&v.f){const x=r.ivs[j++];a.textContent=dshort(x.d);b.textContent=dshort(x.f);c.textContent=dur(x.f-x.d)}else{a.textContent=b.textContent=c.textContent=''}});
+  let j=0,total=0;
+  S.iv.forEach((v,i)=>{const c=$('du'+i);if(v.d&&v.f){const x=r.ivs[j++];total+=x.f-x.d;c.textContent=dshort(x.d)+(dshort(x.f)!==dshort(x.d)?' → '+dshort(x.f):'')+' · '+dur(x.f-x.d)}else c.textContent=''});
+  $('tot').textContent=r.ivs.length?dur(total)+' au total':'';
   const late=r.delay>0;
   let why;
-  if(!r.ivs.length)why="Aucune intervention : reprise à l'heure normale.";
-  else if(r.acquired)why=`Repos déjà acquis : <strong>${dur(r.acquired.to-r.acquired.from)}</strong> d'affilée entre ${hm(r.acquired.from)} et ${hm(r.acquired.to)}.`;
-  else why=`Fin de la dernière intervention à <strong>${hm(r.lastEnd)}</strong>, plus 11 h de repos, donne <strong>${hm(r.lastEnd+660)}</strong>.`+(late?'':` C'est avant l'embauche normale de ${hm(r.emb)}.`);
-  const total=r.ivs.reduce((s,x)=>s+x.f-x.d,0);
-  const start=r.fin!=null?r.fin:r.ivs.length?r.ivs[0].d:r.emb-60;
+  if(!r.ivs.length)why="Pas d'intervention : tu reprends à l'heure normale.";
+  else if(r.acquired)why=`Repos déjà acquis : <b>${dur(r.acquired.to-r.acquired.from)}</b> d'affilée entre ${hm(r.acquired.from)} et ${hm(r.acquired.to)}.`;
+  else why=`Dernière intervention finie à <b>${hm(r.lastEnd)}</b>, plus 11 h de repos, donne <b>${hm(r.lastEnd+660)}</b>.`+(late?'':` C'est avant ton embauche de ${hm(r.emb)}.`);
+  const start=r.fin!=null?r.fin:r.emb-60;
   const end=Math.max(r.reprise,r.emb)+30,W=end-start,pc=a=>((a-start)/W*100).toFixed(2)+'%',wd=m=>(m/W*100).toFixed(2)+'%';
-  let bars=r.ivs.map(x=>`<i class="w" style="left:${pc(x.d)};width:${wd(Math.max(x.f-x.d,5))}"></i>`).join('');
+  let bars=r.ivs.map(x=>`<i class="w" style="left:${pc(x.d)};width:${wd(Math.max(x.f-x.d,8))}"></i>`).join('');
   if(r.ivs.length&&!r.acquired)bars=`<i class="r" style="left:${pc(r.lastEnd)};width:${wd(660)}"></i>`+bars;
   bars+=`<i class="e" style="left:${pc(r.emb)}"></i>`;
-  const step=W>1080?180:W>480?120:60,ticks=[];
-  for(let t=Math.ceil(start/step)*step;t<end;t+=step){const p=(t-start)/W*100;if(p>5&&p<95)ticks.push(`<span style="left:${p}%">${hm(t).replace(':00',' h')}</span>`)}
-  $('res').className='card res'+(late?' late':'');
-  out.innerHTML=`<div class="head"><div>Reprise possible à</div>
-    <div class="big">${hm(r.reprise)}</div>
-    <div class="date">${day(r.reprise)}</div>
-    <span class="tag">${late?'Décalée de '+dur(r.delay):"Heure normale"}</span></div>
+  const step=W>1080?240:W>600?180:120,ticks=[];
+  for(let t=Math.ceil(start/step)*step;t<end;t+=step){const p=(t-start)/W*100;if(p>6&&p<94)ticks.push(`<span style="left:${p}%">${hh(t)}</span>`)}
+  out.className='hero'+(late?' late':'');
+  out.innerHTML=`<div class="k">Tu peux reprendre à</div>
+    <div class="big">${hm(r.reprise).replace(':',' h ')}</div>
+    <div class="day">${day(r.reprise)}</div>
+    <span class="chip">${late?'Reprise décalée de '+dur(r.delay):'Heure normale'}</span>
     <p class="why">${why}</p>
-    ${r.ivs.length?`<p>${r.ivs.length} intervention${r.ivs.length>1?'s':''}, ${dur(total)} au total.</p>
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
-    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.acquired?'':'<span style="--c:var(--ok)">11 h de repos</span>'}<span style="--c:var(--acc)">Embauche normale</span></div>`:''}
+    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.ivs.length&&!r.acquired?'<span style="--c:var(--ok)">11 h de repos</span>':''}<span style="--c:var(--volt)">Embauche</span></div>
     ${r.warn?'<p class="warn"></p>':''}`;
   if(r.warn)out.querySelector('.warn').textContent=r.warn;
-  lastText=`Astreinte du ${day(start)}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nReprise possible : ${day(r.reprise)} à ${hm(r.reprise)}`+(late?` (décalage de ${dur(r.delay)})`:" (heure normale)");
+  lastText=`Astreinte du ${day(start)}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`+(late?` (décalée de ${dur(r.delay)})`:' (heure normale)');
 }
 
 renderStatic();renderIvs();render();
 document.addEventListener('change',e=>{
   const t=e.target.closest('.tp');
-  if(t){const k=t.dataset.key,v=readTp(t);if(k==='fin'||k==='emb')S[k]=v;else S.iv[+k.slice(1)][k[0]]=v;render()}
-  else if(e.target.id==='date'){S.date=e.target.value;render()}
+  if(t){setVal(t.dataset.key,readTp(t));render()}
+  else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;render()}
 });
-$('ivs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){S.iv.splice(+b.dataset.del,1);renderIvs();render()}});
+document.addEventListener('click',e=>{
+  const qb=e.target.closest('[data-q]');
+  if(qb){const t=qb.closest('.tp');t.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b===qb));if(t.querySelector('select').value){setVal(t.dataset.key,readTp(t));render()}return}
+  const d=e.target.closest('[data-del]');
+  if(d){S.iv.splice(+d.dataset.del,1);renderIvs();render()}
+});
 $('add').addEventListener('click',()=>{S.iv.push({d:'',f:''});renderIvs();render();$('ivs').lastElementChild.querySelector('select').focus()});
-$('reset').addEventListener('click',()=>{S={date:today(),fin:S.fin,emb:S.emb,iv:[{d:'',f:''}]};renderStatic();renderIvs();render()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copied').textContent='Copié'}catch(e){$('copied').textContent='Copie impossible ici'}setTimeout(()=>$('copied').textContent='',2500)});
+$('reset').addEventListener('click',()=>{S={fin:S.fin,emb:S.emb,date:defDate(),iv:[{d:'',f:''}]};renderStatic();renderIvs();render();$('msg').textContent='Prêt pour une nouvelle astreinte';setTimeout(()=>$('msg').textContent='',2500)});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('msg').textContent='Résultat copié'}catch(e){$('msg').textContent='Copie impossible ici'}setTimeout(()=>$('msg').textContent='',2500)});
 }
 </script>
 </body>
