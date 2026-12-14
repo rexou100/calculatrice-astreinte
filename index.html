@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Repos d'astreinte</title>
-<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne la date et l'heure de reprise du travail après une nuit d'astreinte, selon les règles du classeur Excel de l'équipe : deux plages de repos 17 h–4 h et 20 h 30–7 h 30, rattrapage du temps d'intervention et des écarts de moins d'1 h, reprise à 7 h 30 décalée, journée récupérée au-delà de 6 h. On saisit la date et les heures de chaque intervention ; un tableau détaille le calcul. Thème nuit bleu profond avec un accent jaune électrique.">
+<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne la date et l'heure de reprise du travail après une nuit d'astreinte, selon les règles du classeur Excel de l'équipe : deux plages de repos 17 h–4 h et 20 h 30–7 h 30, rattrapage du temps d'intervention et des écarts de moins d'1 h, reprise à 7 h 30 décalée, journée récupérée au-delà de 6 h. On saisit la date et les heures de chaque intervention ; un tableau détaille le calcul. Thème nuit bleu profond avec un accent jaune électrique, et un fond animé de bulles et de vagues aux couleurs bleu-vert du logo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b1b2e;--bg2:#10263f;--card:#142e4c;--line:#25476d;--ink:#f4f7fb;--soft:#9fb4cc;--volt:#ffd23f;--ok:#4ade80;--late:#ff7a59;--off:#7cc4ff}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
-body{margin:0;color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;background:radial-gradient(120% 60% at 50% 0,#173a63 0,var(--bg) 70%) no-repeat,var(--bg)}
+html{background:radial-gradient(120% 60% at 50% 0,#173a63 0,var(--bg) 70%) no-repeat,var(--bg);min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip}
 main{max-width:580px;margin:0 auto;padding:20px 16px 48px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .logo{flex:none;background:#fff;border-radius:14px;padding:4px 6px;display:grid;place-items:center}.logo img{display:block;height:44px;width:auto}
@@ -86,10 +86,22 @@ summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
 details ul{padding-left:20px}
 select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
 @media(max-width:420px){.tp{gap:6px}.tp select{width:52px;font-size:20px}.st button{width:38px}.q button{min-width:40px}.lbl{width:22px}.tp-wrap{gap:6px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg .blob{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.22;will-change:transform}
+.bg .b1{left:-25vmax;top:-20vmax;background:radial-gradient(circle,#4fb0c6 0,rgba(79,176,198,0) 65%);animation:drift1 28s ease-in-out infinite alternate}
+.bg .b2{right:-30vmax;bottom:-25vmax;background:radial-gradient(circle,#6fba82 0,rgba(111,186,130,0) 65%);animation:drift2 34s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vmax,22vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-20vmax,-18vmax) scale(1.1)}}
+.bg .bub{position:absolute;bottom:-40px;border-radius:50%;border:1.5px solid var(--c);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.25),rgba(255,255,255,0) 60%);opacity:0;animation:rise var(--d) linear var(--w) infinite;will-change:transform,opacity}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.75}50%{transform:translate(var(--x),-55vh)}90%{opacity:.4}100%{transform:translate(0,-110vh);opacity:0}}
+.bg .wave{position:absolute;left:0;bottom:0;width:200%;height:120px;opacity:.18;animation:flow 22s linear infinite}
+.bg .wave.w2{height:90px;opacity:.14;animation-duration:31s;animation-direction:reverse}
+@keyframes flow{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.bg *{animation:none!important}.bg .bub{display:none}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><svg class="wave" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#4fb0c6" d="M0 60 C200 20 400 100 600 60 S1000 20 1200 60 S1600 100 1800 60 S2200 20 2400 60 V120 H0Z"/></svg><svg class="wave w2" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="#6fba82" d="M0 60 C200 20 400 100 600 60 S1000 20 1200 60 S1600 100 1800 60 S2200 20 2400 60 V120 H0Z"/></svg><div id="bubs"></div></div>
 <main>
 <header>
   <div class="logo"><img src="storengy.png" alt="Storengy"></div>
@@ -131,6 +143,9 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 </details>
 </main>
 
+<script>
+{const c=['#4fb0c6','#6fba82','#8fd3e0'];let s='';for(let i=0;i<16;i++){const z=6+Math.round(Math.random()*18);s+=`<i class="bub" style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;--c:${c[i%3]};--d:${(14+Math.random()*14).toFixed(1)}s;--w:-${(Math.random()*28).toFixed(1)}s;--x:${(Math.random()*60-30).toFixed(0)}px"></i>`}document.getElementById('bubs').innerHTML=s}
+</script>
 <script>
 {
 /*calc*/
