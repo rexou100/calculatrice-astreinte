@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Repos d'astreinte</title>
-<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne l'heure de reprise du travail après une nuit d'astreinte. Les heures d'intervention faites entre 20 h 30 et 7 h 30 décalent d'autant la reprise normale de 7 h 30, sauf si le lendemain n'est pas travaillé (week-end, jour férié). On saisit chaque intervention par quarts d'heure et un grand cadran affiche l'heure de reprise. Thème nuit bleu profond avec un accent jaune électrique.">
+<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne la date et l'heure de reprise du travail après une nuit d'astreinte, selon les règles du classeur Excel de l'équipe : deux plages de repos 17 h–4 h et 20 h 30–7 h 30, rattrapage du temps d'intervention et des écarts de moins d'1 h, reprise à 7 h 30 décalée, journée récupérée au-delà de 6 h. On saisit la date et les heures de chaque intervention ; un tableau détaille le calcul. Thème nuit bleu profond avec un accent jaune électrique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +40,7 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:800}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:6px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
 .pls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.pl{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.pl.on{border-color:var(--volt)}.pl b{display:block;margin-bottom:4px}.pl dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 8px}.pl dt{color:var(--soft)}.pl dd{margin:0;font-weight:700;text-align:right}.det{margin-top:14px}.det summary{font-size:15px}.warn{color:var(--late);font-weight:700;margin:10px 0 0}
+.scroll{overflow-x:auto;margin-top:10px}.rt{border-collapse:collapse;font-size:13px;white-space:nowrap}.rt th,.rt td{border:1px solid var(--line);padding:5px 7px;text-align:center}.rt th{color:var(--soft);font-weight:600;white-space:normal;min-width:64px}.rt .tot td{font-weight:700;text-align:right}.rt .tot td:nth-child(n+2){text-align:center}.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:12px 0 0;font-size:14px}.sum dt{color:var(--soft)}.sum dd{margin:0;font-weight:700}
 .note{margin:12px 0 0;font-size:14px;color:var(--soft);border-left:3px solid var(--late);padding-left:10px}
 .step{margin-top:22px}
 .sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
@@ -50,9 +51,6 @@ h2{font-size:18px;margin:0;font-weight:700}
 .tp{display:inline-flex;align-items:center;gap:10px}
 .tp select{appearance:none;-webkit-appearance:none;font:inherit;font-size:22px;font-weight:700;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;width:78px;text-align:center;text-align-last:center;padding:0 6px;cursor:pointer}
 .tp .hh{font-size:20px;font-weight:700;color:var(--soft)}
-.q{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
-.q button{font:inherit;font-weight:700;font-size:16px;color:var(--soft);background:none;border:0;border-radius:9px;min-width:46px;min-height:40px;cursor:pointer}
-.q button[aria-pressed=true]{background:var(--volt);color:var(--bg)}
 .iv{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
 .iv:first-child{border-top:0;padding-top:0}
 .ivh{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-weight:700}
@@ -80,7 +78,7 @@ details{margin-top:22px;color:var(--soft)}
 summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
 details ul{padding-left:20px}
 select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
-@media(max-width:420px){.tp{gap:6px}.tp select{width:60px;font-size:20px}.q button{min-width:38px}.lbl{width:22px}.tp-wrap{gap:6px}}
+@media(max-width:420px){.tp{gap:6px}.tp select{width:60px;font-size:20px}.lbl{width:22px}.tp-wrap{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -120,6 +118,7 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <li>Pour chaque plage, on calcule le plus long repos d'affilée. On garde la plage où il est le plus long (en cas d'égalité, celle qui donne le plus grand rattrapage).</li>
 <li>Rattrapage = temps d'intervention dans la plage retenue + écarts de moins d'1 h entre deux interventions.</li>
 <li>Reprise = 7 h 30 + rattrapage. Si le rattrapage dépasse 6 h, la journée est récupérée : reprise le surlendemain à 7 h 30.</li>
+<li>Les jours de passage à l'heure d'été ou d'hiver listés dans le classeur (2017 à 2019), le début des plages est décalé d'1 h et un avertissement s'affiche.</li>
 <li>Une intervention commencée avant 17 h compte à partir de 17 h, et une intervention finie après 7 h 30 compte jusqu'à 7 h 30.</li>
 </ul>
 </details>
@@ -132,6 +131,8 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 // Toutes les heures sont en minutes depuis minuit du jour de début d'astreinte (J).
 const P1S=17*60, P1E=1440+4*60;          // Plage 1 : 17 h 00 (J) -> 4 h 00 (J+1)
 const P2S=20*60+30, P2E=1440+7*60+30;    // Plage 2 : 20 h 30 (J) -> 7 h 30 (J+1)
+// Dates « heures été J-1 / heures hiver J-1 » de la feuille Paramètres : début des plages -1 h / +1 h ce jour-là
+const DST=[['2017-03-24','2017-10-27'],['2018-03-23','2018-10-26'],['2019-03-29','2019-10-25']];
 const MINI=60;                           // Inter-intervention mini : 1 h
 const NORM=1440+7*60+30;                 // Heure de reprise normale : 7 h 30 (J+1)
 const SEUIL=6*60;                        // Au-delà de 6 h de rattrapage : reprise J+2 à 7 h 30
@@ -150,18 +151,20 @@ function calc(S){
   const err=real.some(r=>r.e<r.s)?"Une intervention finit avant de commencer : vérifie les heures.":null;
   const ivs=[...real].sort((a,b)=>a.s-b.s);
   const overlap=ivs.some((r,i)=>i&&r.s<ivs[i-1].e);
+  let sh=0,dst=null;for(const[e,w] of DST){if(S.date===e){sh=-60;dst="Attention, passage à l'heure d'été : vérifie les durées totales et joue sur les heures de fin si le résultat est erroné."}if(S.date===w){sh=60;dst="Attention, passage à l'heure d'hiver : vérifie les durées totales et joue sur les heures de fin si le résultat est erroné."}}
+  const P1S_=P1S+sh,P2S_=P2S+sh;
   const rows=[{s:P1S,e:P1S,f:1},...ivs,{s:P2E,e:P2E,f:1}];
   const n=rows.length;
   rows.forEach((r,i)=>{
     const last=i===n-1,first=i===0,ns=last?0:rows[i+1].s,pe=first?0:rows[i-1].e;
-    r.E=v(r.s>=P1S&&r.s<P1E?Math.min(r.e,P1E)-r.s:0);
-    r.F=v(r.s>=P2S?(r.s<P2E?Math.min(r.e,P2E)-r.s:0):(r.e>P2S?Math.min(r.e,P2E)-P2S:0));
-    r.G=v(last?0:r.e>=P1S?(r.e<P1E?(ns<P1E?ns-r.e:0):(r.s<P1E?P1E-P1S:0)):0);
+    r.E=v(r.s>=P1S_&&r.s<P1E?Math.min(r.e,P1E)-r.s:0);
+    r.F=v(r.s>=P2S_?(r.s<P2E?Math.min(r.e,P2E)-r.s:0):(r.e>P2S_?Math.min(r.e,P2E)-P2S_:0));
+    r.G=v(last?0:r.e>=P1S_?(r.e<P1E?(ns<P1E?ns-r.e:0):(r.s<P1E?P1E-P1S_:0)):0);
     r.H=r.s!==r.e&&r.G<MINI?r.G:0;
-    r.I=v(last?0:r.e>=P2S?(r.e<P2E?(ns<P2E?ns-r.e:0):P2E-P2S):0);
+    r.I=v(last?0:r.e>=P2S_?(r.e<P2E?(ns<P2E?ns-r.e:0):P2E-P2S_):0);
     r.J=r.s!==r.e&&r.I<MINI?r.I:0;
-    r.K=v(r.s>P1S?(first?r.s-P1S:(r.s<P1E?r.s-pe:P1E-pe)):0);
-    r.L=v(r.s>P2S?(first?r.s-P2S:(r.s<P2E?(pe>=P2S?r.s-pe:r.s-P2S):P2E-pe)):0);
+    r.K=v(r.s>P1S_?(first?r.s-P1S_:(r.s<P1E?r.s-pe:P1E-pe)):0);
+    r.L=v(r.s>P2S_?(first?r.s-P2S_:(r.s<P2E?(pe>=P2S_?r.s-pe:r.s-P2S_):P2E-pe)):0);
   });
   const body=rows.slice(0,-1),sum=k=>body.reduce((t,r)=>t+r[k],0);
   const p1={travail:sum('E'),ecarts:sum('H'),repos:Math.max(...rows.map(r=>r.K))};
@@ -172,7 +175,7 @@ function calc(S){
   else if(p1.repos<p2.repos){plage=2;ratt=p2.ratt}
   else{plage=0;ratt=Math.max(p1.ratt,p2.ratt)}
   const total=ivs.reduce((t,r)=>t+r.e-r.s,0);
-  const base={ivs,real,err,overlap,p1,p2,plage,total};
+  const base={ivs,real,err,overlap,p1,p2,plage,total,rows,dst};
   if(ratt>SEUIL)return{...base,ratt,full:true,reprise:NORM+1440,delay:1440};
   return{...base,ratt,reprise:NORM+ratt,delay:ratt};
 }
@@ -181,26 +184,25 @@ function calc(S){
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const defDate=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return ymd(d)};
-const KEY='astreinte-repos-v3';
-const q15=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);const r=Math.round(m/15)*15;return pad((h+(r==60?1:0))%24)+':'+pad(r%60)};
+const defDate=()=>ymd(new Date());
+const KEY='astreinte-repos-v4';
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem('astreinte-repos-v2'))}catch(e){}
-if(!S||!Array.isArray(S.iv))S={iv:[{d:'23:15',f:'00:30'},{d:'03:45',f:'04:15'}]};
-S.iv=S.iv.map(v=>({d:q15(v.d),f:q15(v.f)}));
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.iv))S={iv:[{d:'23:00',f:'02:00'}]};
+S.iv=S.iv.map(v=>({d:v.d||'',f:v.f||''}));
 S.date=defDate();
 
 function nextDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d+1)}
 
-const H=Array.from({length:24},(_,i)=>pad(i)),Q=['00','15','30','45'];
+const H=Array.from({length:24},(_,i)=>pad(i)),M=Array.from({length:60},(_,i)=>pad(i));
 function tp(key,val,label){
   const[h,m]=val?val.split(':'):['','00'];
   return `<div class="tp" data-key="${key}">
     <select aria-label="${label}, heure"><option value="">--</option>${H.map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select><span class="hh">h</span>
-    <span class="q" role="group" aria-label="${label}, minutes">${Q.map(x=>`<button type="button" data-q="${x}" aria-pressed="${x===m}">${x}</button>`).join('')}</span>
+    <select aria-label="${label}, minutes">${M.map(x=>`<option${x===m?' selected':''}>${x}</option>`).join('')}</select>
   </div>`;
 }
-function readTp(el){const h=el.querySelector('select').value,m=el.querySelector('[aria-pressed=true]').dataset.q;return h?h+':'+m:''}
+function readTp(el){const[a,b]=el.querySelectorAll('select');return a.value?a.value+':'+b.value:''}
 function setVal(key,v){S.iv[+key.slice(1)][key[0]]=v}
 
 const toDate=a=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d,0,a)};
@@ -208,6 +210,8 @@ const hm=a=>{const d=toDate(a);return pad(d.getHours())+' h '+pad(d.getMinutes()
 const hh=a=>{const d=toDate(a);return d.getHours()+' h'+(d.getMinutes()?pad(d.getMinutes()):'')};
 const day=a=>toDate(a).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const dlong=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const hmn=m=>Math.floor(m/60)+':'+pad(m%60);
+const dshort=a=>toDate(a).toLocaleDateString('fr-FR');
 const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+pad(r):'')):r+' min'};
 let lastText='';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({iv:S.iv}))}catch(e){}}
@@ -244,7 +248,6 @@ function render(){
   bars+=r.ivs.map(x=>`<i class="w" style="left:${pc(x.s)};width:${wd(x.s,Math.max(x.e,x.s+8))}"></i>`).join('');
   if(r.delay&&!r.full)bars+=`<i class="s" style="left:${pc(NORM)};width:${wd(NORM,NORM+r.delay)}"></i>`;
   const ticks=[P1S,P2S,1440,P1E,NORM].filter(t=>t<end).map(t=>`<span style="left:${((t-start)/W*100).toFixed(2)}%">${hh(t)}</span>`);
-  const card=(k,p)=>`<div class="pl${r.plage===k||(!r.plage&&p===pr)?' on':''}"><b>${PL[k]}</b><dl><dt>Intervention</dt><dd>${dur(p.travail)}</dd><dt>Écarts &lt; 1 h</dt><dd>${dur(p.ecarts)}</dd><dt>Plus long repos</dt><dd>${dur(p.repos)}</dd><dt>Rattrapage</dt><dd>${dur(p.ratt)}</dd></dl></div>`;
   out.innerHTML=`<div class="k">Tu peux reprendre à</div>
     <div class="big">${hm(r.reprise)}</div>
     <div class="day">${day(r.reprise)}</div>
@@ -253,7 +256,11 @@ function render(){
     ${r.overlap?'<p class="warn">Deux interventions se chevauchent : vérifie les heures.</p>':''}
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
     <div class="legend"><span style="--c:var(--late)">Intervention</span><span style="--c:#3b5a80">Plages 17 h–4 h et 20 h 30–7 h 30</span>${r.delay&&!r.full?'<span style="--c:var(--volt)">Rattrapage</span>':''}</div>
-    ${r.ivs.length?`<details class="det"><summary>Détail du calcul</summary><div class="pls">${card(1,r.p1)}${card(2,r.p2)}</div><p class="why">On garde la plage où ton plus long repos d'affilée est le plus long. En cas d'égalité, on garde le plus grand rattrapage.</p></details>`:''}`;
+    ${r.dst?'<p class="warn" id="dstw"></p>':''}
+    ${r.ivs.length?`<details class="det"><summary>Détail du calcul</summary><div class="scroll"><table class="rt"><thead><tr><th>N°</th><th>Début</th><th>Fin</th><th>Durée plage 1</th><th>Durée plage 2</th><th>Delta plage 1</th><th>Delta &lt; 1 h plage 1</th><th>Delta plage 2</th><th>Delta &lt; 1 h plage 2</th><th>Repos antérieur plage 1</th><th>Repos antérieur plage 2</th></tr></thead><tbody>${r.rows.map((x,i)=>`<tr><td>${i+1}</td><td>${hm(x.s)}</td><td>${hm(x.e)}</td>${['E','F','G','H','I','J','K','L'].map(k=>`<td>${hmn(x[k])}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td colspan="9">Plus grands repos</td><td>${hmn(r.p1.repos)}</td><td>${hmn(r.p2.repos)}</td></tr></tbody></table></div>
+    <dl class="sum"><dt>Repos max</dt><dd>${['Plage 1 / Plage 2','Plage 1','Plage 2'][r.plage]}</dd><dt>Rattrapage</dt><dd>${hmn(r.ratt)}</dd><dt>Heure reprise normale</dt><dd>7:30</dd><dt>Date/heure reprise recalculée</dt><dd>${dshort(r.reprise)} ${hm(r.reprise)}</dd></dl>
+    <p class="why">Plage 1 : 17 h – 4 h. Plage 2 : 20 h 30 – 7 h 30. Les lignes 1 et ${r.rows.length} sont les lignes fictives du classeur (17 h et 7 h 30).</p></details>`:''}`;
+  if(r.dst)$('dstw').textContent=r.dst;
   lastText=head+`\nPlage retenue : ${PL[r.plage]}\nRattrapage : ${dur(r.ratt)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
 }
 
@@ -264,8 +271,6 @@ document.addEventListener('change',e=>{
   else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;renderTop();render()}
 });
 document.addEventListener('click',e=>{
-  const qb=e.target.closest('[data-q]');
-  if(qb){const t=qb.closest('.tp');t.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b===qb));if(t.querySelector('select').value){setVal(t.dataset.key,readTp(t));render()}return}
   const d=e.target.closest('[data-del]');
   if(d){S.iv.splice(+d.dataset.del,1);renderIvs();render()}
 });
