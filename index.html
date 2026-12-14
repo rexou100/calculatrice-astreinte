@@ -136,7 +136,7 @@ function calc(S){
   const lastEnd=ivs.length?Math.max(...ivs.map(x=>x.f)):null;
   if(S.off)return{off:true,ivs,counted,total,lastEnd,reprise:END,delay:0};
   const reprise=END+counted;
-  return{off:false,ivs,counted,total,lastEnd,reprise,delay:counted,short11:lastEnd!=null&&lastEnd+660>reprise?lastEnd+660:null};
+  return{off:false,ivs,counted,total,lastEnd,reprise,delay:counted};
 }
 /*endcalc*/
 
@@ -230,8 +230,7 @@ function render(){
     <span class="chip">${late?'Décalée de '+dur(r.delay):'Heure normale'}</span>
     <p class="why">${why}</p>
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
-    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.counted?'<span style="--c:var(--volt)">Décalage</span>':''}</div>
-    ${r.short11?`<p class="note">Pour info : 11 h de repos complet après la dernière intervention mèneraient à ${hm(r.short11)}.</p>`:''}`;
+    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.counted?'<span style="--c:var(--volt)">Décalage</span>':''}</div>`;
   lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nTemps compté après 20 h 30 : ${dur(r.counted)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
 }
 
