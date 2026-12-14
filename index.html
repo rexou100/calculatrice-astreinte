@@ -97,8 +97,6 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
   <div class="sh"><span class="num">1</span><h2>Ta nuit d'astreinte</h2></div>
   <div class="box">
     <div class="date"><span class="lbl">Du</span><input type="date" id="date" aria-label="Soir du début de la nuit d'astreinte"><span id="nextday" class="team"></span></div>
-    <div class="next"><div><b id="prevlbl">Jour du début non travaillé</b><span id="prevwhy">Pas travaillé la veille : pas de décalage</span></div><button class="sw" id="prev" role="switch" aria-checked="false" aria-label="Aujourd'hui, jour non travaillé"></button></div>
-    <div class="next"><div><b id="offlbl">Lendemain non travaillé</b><span id="offwhy">Week-end, jour férié, congé…</span></div><button class="sw" id="off" role="switch" aria-checked="false" aria-label="Demain, jour non travaillé"></button></div>
   </div>
 </div>
 
@@ -123,7 +121,6 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <li>Rattrapage = temps d'intervention dans la plage retenue + écarts de moins d'1 h entre deux interventions.</li>
 <li>Reprise = 7 h 30 + rattrapage. Si le rattrapage dépasse 6 h, la journée est récupérée : reprise le surlendemain à 7 h 30.</li>
 <li>Une intervention commencée avant 17 h compte à partir de 17 h, et une intervention finie après 7 h 30 compte jusqu'à 7 h 30.</li>
-<li>En plus du fichier Excel : si le jour du début ou le lendemain n'est pas travaillé (week-end, jour férié, congé), il n'y a pas de décalage.</li>
 </ul>
 </details>
 </main>
@@ -176,8 +173,6 @@ function calc(S){
   else{plage=0;ratt=Math.max(p1.ratt,p2.ratt)}
   const total=ivs.reduce((t,r)=>t+r.e-r.s,0);
   const base={ivs,real,err,overlap,p1,p2,plage,total};
-  if(S.off)return{...base,off:true,reprise:NORM,delay:0,ratt};
-  if(S.prev)return{...base,prevOff:true,reprise:NORM,delay:0,ratt};
   if(ratt>SEUIL)return{...base,ratt,full:true,reprise:NORM+1440,delay:1440};
   return{...base,ratt,reprise:NORM+ratt,delay:ratt};
 }
@@ -187,15 +182,6 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const defDate=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return ymd(d)};
-function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
-function holiday(dt){
-  const y=dt.getFullYear(),k=pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
-  const fixed={'01-01':"Jour de l'an",'05-01':'Fête du travail','05-08':'8 mai 1945','07-14':'Fête nationale','08-15':'Assomption','11-01':'Toussaint','11-11':'Armistice','12-25':'Noël'};
-  if(fixed[k])return fixed[k];
-  const e=easter(y),add=n=>{const x=new Date(e);x.setDate(x.getDate()+n);return ymd(x)},s=ymd(dt);
-  if(s===add(1))return 'Lundi de Pâques';if(s===add(39))return 'Ascension';if(s===add(50))return 'Lundi de Pentecôte';
-  return null;
-}
 const KEY='astreinte-repos-v3';
 const q15=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);const r=Math.round(m/15)*15;return pad((h+(r==60?1:0))%24)+':'+pad(r%60)};
 let S;
@@ -205,11 +191,6 @@ S.iv=S.iv.map(v=>({d:q15(v.d),f:q15(v.f)}));
 S.date=defDate();
 
 function nextDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d+1)}
-const offWhy=n=>{const w=n.getDay();return w===0?'Dimanche':w===6?'Samedi':holiday(n)};
-function thisDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d)}
-function autoOff(){return offWhy(nextDay())}
-function autoPrev(){return offWhy(thisDay())}
-function applyAuto(){const r=autoOff(),p=autoPrev();S.off=!!r;S.offWhy=r;S.prev=!!p;S.prevWhy=p}
 
 const H=Array.from({length:24},(_,i)=>pad(i)),Q=['00','15','30','45'];
 function tp(key,val,label){
@@ -234,14 +215,6 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({iv:S.iv}))}catch(e)
 function renderTop(){
   $('date').value=S.date;
   $('nextday').textContent='au '+dlong(nextDay());
-  $('off').setAttribute('aria-checked',!!S.off);
-  const dd=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'});
-  $('prevlbl').textContent=dd(thisDay())[0].toUpperCase()+dd(thisDay()).slice(1)+' non travaillé';
-  $('offlbl').textContent=dd(nextDay())[0].toUpperCase()+dd(nextDay()).slice(1)+' non travaillé';
-  $('prev').setAttribute('aria-label',$('prevlbl').textContent);$('off').setAttribute('aria-label',$('offlbl').textContent);
-  $('prev').setAttribute('aria-checked',!!S.prev);
-  $('prevwhy').textContent=S.prevWhy?S.prevWhy+' : reconnu automatiquement':'Pas travaillé la veille : pas de décalage';
-  $('offwhy').textContent=S.offWhy?S.offWhy+' : reconnu automatiquement':'Week-end, jour férié, congé…';
 }
 function renderIvs(){
   $('ivs').innerHTML=S.iv.length?S.iv.map((v,i)=>`<div class="iv">
@@ -258,23 +231,13 @@ function render(){
   S.iv.forEach((v,i)=>{const c=$('du'+i);if(v.d&&v.f){const x=r.real[j++];c.textContent=(x.e>=x.s?dur(x.e-x.s):'heures à vérifier')+(x.clampS?' · compté à partir de 17 h':'')+(x.clampE?" · compté jusqu'à 7 h 30":'')}else c.textContent=''});
   $('tot').textContent=r.ivs.length&&!r.err?dur(r.total)+' au total':'';
   if(r.err){out.className='hero late';out.innerHTML='<div class="k">À corriger</div><p class="warn"></p>';out.querySelector('.warn').textContent=r.err;lastText='';return}
-  const late=!r.off&&r.delay>0;
-  out.className='hero'+(r.off?' off':late?' late':'');
-  const nd=nextDay(),wk=new Date(nd);while(wk.getDay()===0||wk.getDay()===6||holiday(wk))wk.setDate(wk.getDate()+1);
+  const late=r.delay>0;
+  out.className='hero'+(late?' late':'');
   const head=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.s)} à ${hm(x.e)}`).join('\n');
-  if(r.off){
-    out.innerHTML=`<div class="k">${dlong(nd)[0].toUpperCase()+dlong(nd).slice(1)}</div>
-      <div class="big txt">Pas de travail</div>
-      <div class="day">Aucun décalage. ${S.offWhy?`Reprise ${dlong(wk)} à 7 h 30.`:''}</div>
-      <span class="chip">Jour non travaillé</span>`;
-    lastText=head+`\nLendemain non travaillé : pas de décalage.`;
-    return;
-  }
   const PL=['les deux plages (égalité)','17 h – 4 h','20 h 30 – 7 h 30'];
   const pr=r.plage===1?r.p1:r.plage===2?r.p2:(r.p2.ratt>r.p1.ratt?r.p2:r.p1);
   let why;
-  if(r.prevOff)why=`Pas travaillé le ${thisDay().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}${S.prevWhy&&!/^(Samedi|Dimanche)$/.test(S.prevWhy)?' ('+S.prevWhy+')':''} : pas de décalage.`;
-  else if(!r.ivs.length)why="Pas d'intervention : reprise à l'heure normale.";
+  if(!r.ivs.length)why="Pas d'intervention : reprise à l'heure normale.";
   else why=`Plage retenue : <b>${PL[r.plage]}</b>. Rattrapage : <b>${dur(r.ratt)}</b>`+(pr.ecarts?` (${dur(pr.travail)} d'intervention + ${dur(pr.ecarts)} d'écarts de moins d'1 h)`:'')+'.'+(r.full?' Plus de 6 h : la journée est récupérée.':'');
   const start=P1S-30,end=r.full?NORM+60:Math.max(r.reprise,NORM)+30,W=end-start,pc=a=>((Math.max(a,start)-start)/W*100).toFixed(2)+'%',wd=(a,b)=>((Math.min(b,end)-Math.max(a,start))/W*100).toFixed(2)+'%';
   let bars=`<i class="n" style="left:${pc(P1S)};width:${wd(P1S,P1E)};top:0;bottom:50%"></i><i class="n" style="left:${pc(P2S)};width:${wd(P2S,P2E)};top:50%;bottom:0;opacity:.6"></i>`;
@@ -290,15 +253,15 @@ function render(){
     ${r.overlap?'<p class="warn">Deux interventions se chevauchent : vérifie les heures.</p>':''}
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
     <div class="legend"><span style="--c:var(--late)">Intervention</span><span style="--c:#3b5a80">Plages 17 h–4 h et 20 h 30–7 h 30</span>${r.delay&&!r.full?'<span style="--c:var(--volt)">Rattrapage</span>':''}</div>
-    ${r.ivs.length&&!r.prevOff?`<details class="det"><summary>Détail du calcul</summary><div class="pls">${card(1,r.p1)}${card(2,r.p2)}</div><p class="why">On garde la plage où ton plus long repos d'affilée est le plus long. En cas d'égalité, on garde le plus grand rattrapage.</p></details>`:''}`;
+    ${r.ivs.length?`<details class="det"><summary>Détail du calcul</summary><div class="pls">${card(1,r.p1)}${card(2,r.p2)}</div><p class="why">On garde la plage où ton plus long repos d'affilée est le plus long. En cas d'égalité, on garde le plus grand rattrapage.</p></details>`:''}`;
   lastText=head+`\nPlage retenue : ${PL[r.plage]}\nRattrapage : ${dur(r.ratt)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
 }
 
-applyAuto();renderTop();renderIvs();render();
+renderTop();renderIvs();render();
 document.addEventListener('change',e=>{
   const t=e.target.closest('.tp');
   if(t){setVal(t.dataset.key,readTp(t));render()}
-  else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;applyAuto();renderTop();render()}
+  else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;renderTop();render()}
 });
 document.addEventListener('click',e=>{
   const qb=e.target.closest('[data-q]');
@@ -306,10 +269,8 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){S.iv.splice(+d.dataset.del,1);renderIvs();render()}
 });
-$('prev').addEventListener('click',()=>{S.prev=!S.prev;S.prevWhy=S.prev&&autoPrev()||null;renderTop();render()});
-$('off').addEventListener('click',()=>{S.off=!S.off;S.offWhy=S.off&&autoOff()||null;renderTop();render()});
 $('add').addEventListener('click',()=>{S.iv.push({d:'',f:''});renderIvs();render();$('ivs').lastElementChild.querySelector('select').focus()});
-$('reset').addEventListener('click',()=>{S={date:defDate(),iv:[{d:'',f:''}]};applyAuto();renderTop();renderIvs();render();$('msg').textContent='Prêt pour une nouvelle astreinte';setTimeout(()=>$('msg').textContent='',2500)});
+$('reset').addEventListener('click',()=>{S={date:defDate(),iv:[{d:'',f:''}]};renderTop();renderIvs();render();$('msg').textContent='Prêt pour une nouvelle astreinte';setTimeout(()=>$('msg').textContent='',2500)});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('msg').textContent='Résultat copié'}catch(e){$('msg').textContent='Copie impossible ici'}setTimeout(()=>$('msg').textContent='',2500)});
 }
 </script>
