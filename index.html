@@ -48,7 +48,14 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:800}
 h2{font-size:18px;margin:0;font-weight:700}
 .sh small{color:var(--soft);font-size:14px;margin-left:auto}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.tp{display:inline-flex;align-items:center;gap:10px}
+.tp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.st{display:inline-flex;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.st button{font:inherit;font-size:24px;font-weight:700;line-height:1;color:var(--volt);background:none;border:0;border-radius:9px;width:42px;min-height:42px;cursor:pointer}
+.st button:active{background:var(--line)}
+.st select{border:0!important;background:transparent!important;min-height:42px!important}
+.q{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.q button{font:inherit;font-weight:700;font-size:16px;color:var(--soft);background:none;border:0;border-radius:9px;min-width:46px;min-height:42px;cursor:pointer}
+.q button[aria-pressed=true]{background:var(--volt);color:var(--bg)}
 .tp select{appearance:none;-webkit-appearance:none;font:inherit;font-size:22px;font-weight:700;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;width:78px;text-align:center;text-align-last:center;padding:0 6px;cursor:pointer}
 .tp .hh{font-size:20px;font-weight:700;color:var(--soft)}
 .iv{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
@@ -78,7 +85,7 @@ details{margin-top:22px;color:var(--soft)}
 summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
 details ul{padding-left:20px}
 select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
-@media(max-width:420px){.tp{gap:6px}.tp select{width:60px;font-size:20px}.lbl{width:22px}.tp-wrap{gap:6px}}
+@media(max-width:420px){.tp{gap:6px}.tp select{width:52px;font-size:20px}.st button{width:38px}.q button{min-width:40px}.lbl{width:22px}.tp-wrap{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -189,20 +196,21 @@ const KEY='astreinte-repos-v4';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.iv))S={iv:[{d:'23:00',f:'02:00'}]};
-S.iv=S.iv.map(v=>({d:v.d||'',f:v.f||''}));
+const q15=t=>{if(!t)return '';const[a,b]=t.split(':').map(Number);const r=Math.round(b/15)*15;return pad((a+(r==60?1:0))%24)+':'+pad(r%60)};
+S.iv=S.iv.map(v=>({d:q15(v.d),f:q15(v.f)}));
 S.date=defDate();
 
 function nextDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d+1)}
 
-const H=Array.from({length:24},(_,i)=>pad(i)),M=Array.from({length:60},(_,i)=>pad(i));
+const H=Array.from({length:24},(_,i)=>pad(i)),Q=['00','15','30','45'];
 function tp(key,val,label){
   const[h,m]=val?val.split(':'):['','00'];
   return `<div class="tp" data-key="${key}">
-    <select aria-label="${label}, heure"><option value="">--</option>${H.map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select><span class="hh">h</span>
-    <select aria-label="${label}, minutes">${M.map(x=>`<option${x===m?' selected':''}>${x}</option>`).join('')}</select>
+    <span class="st"><button type="button" data-step="-1" aria-label="${label} : une heure de moins">−</button><select aria-label="${label}, heure"><option value="">--</option>${H.map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select><button type="button" data-step="1" aria-label="${label} : une heure de plus">+</button></span><span class="hh">h</span>
+    <span class="q" role="group" aria-label="${label}, minutes">${Q.map(x=>`<button type="button" data-q="${x}" aria-pressed="${x===m}">${x}</button>`).join('')}</span>
   </div>`;
 }
-function readTp(el){const[a,b]=el.querySelectorAll('select');return a.value?a.value+':'+b.value:''}
+function readTp(el){const h=el.querySelector('select').value,m=el.querySelector('[aria-pressed=true]').dataset.q;return h?h+':'+m:''}
 function setVal(key,v){S.iv[+key.slice(1)][key[0]]=v}
 
 const toDate=a=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d,0,a)};
@@ -271,6 +279,10 @@ document.addEventListener('change',e=>{
   else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;renderTop();render()}
 });
 document.addEventListener('click',e=>{
+  const qb=e.target.closest('[data-q]');
+  if(qb){const t=qb.closest('.tp');t.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b===qb));if(t.querySelector('select').value){setVal(t.dataset.key,readTp(t));render()}return}
+  const sb=e.target.closest('[data-step]');
+  if(sb){const t=sb.closest('.tp'),sel=t.querySelector('select'),st=+sb.dataset.step;sel.value=sel.value===''?(st>0?'00':'23'):pad((+sel.value+st+24)%24);setVal(t.dataset.key,readTp(t));render();return}
   const d=e.target.closest('[data-del]');
   if(d){S.iv.splice(+d.dataset.del,1);renderIvs();render()}
 });
