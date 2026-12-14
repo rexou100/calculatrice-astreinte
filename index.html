@@ -39,6 +39,7 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:800}
 .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:6px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.pls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.pl{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.pl.on{border-color:var(--volt)}.pl b{display:block;margin-bottom:4px}.pl dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 8px}.pl dt{color:var(--soft)}.pl dd{margin:0;font-weight:700;text-align:right}.det{margin-top:14px}.det summary{font-size:15px}.warn{color:var(--late);font-weight:700;margin:10px 0 0}
 .note{margin:12px 0 0;font-size:14px;color:var(--soft);border-left:3px solid var(--late);padding-left:10px}
 .step{margin-top:22px}
 .sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
@@ -116,12 +117,13 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <details>
 <summary>Comment c'est calculé</summary>
 <ul>
-<li>La reprise normale est à <b>7 h 30</b>.</li>
-<li>On additionne le temps d'intervention fait entre <b>20 h 30</b> et 7 h 30. La reprise est décalée d'autant. Exemple : 1 h 45 d'intervention dans la nuit donne une reprise à 9 h 15.</li>
-<li>Le temps d'intervention fait avant 20 h 30 ne compte pas.</li>
-<li>Si le lendemain n'est pas travaillé (samedi, dimanche, jour férié, ou congé que tu coches), il n'y a pas de décalage.</li>
-<li>Si tu n'as pas travaillé la journée où commence l'astreinte (week-end, jour férié, congé), il n'y a pas de décalage non plus : reprise à 7 h 30.</li>
-<li>Les week-ends et jours fériés sont reconnus automatiquement. Tu peux changer l'interrupteur si besoin.</li>
+<li>Ce sont les règles de l'ancien fichier Excel de l'équipe.</li>
+<li>Deux plages de repos sont comparées : <b>17 h – 4 h</b> et <b>20 h 30 – 7 h 30</b>.</li>
+<li>Pour chaque plage, on calcule le plus long repos d'affilée. On garde la plage où il est le plus long (en cas d'égalité, celle qui donne le plus grand rattrapage).</li>
+<li>Rattrapage = temps d'intervention dans la plage retenue + écarts de moins d'1 h entre deux interventions.</li>
+<li>Reprise = 7 h 30 + rattrapage. Si le rattrapage dépasse 6 h, la journée est récupérée : reprise le surlendemain à 7 h 30.</li>
+<li>Une intervention commencée avant 17 h compte à partir de 17 h, et une intervention finie après 7 h 30 compte jusqu'à 7 h 30.</li>
+<li>En plus du fichier Excel : si le jour du début ou le lendemain n'est pas travaillé (week-end, jour férié, congé), il n'y a pas de décalage.</li>
 </ul>
 </details>
 </main>
@@ -129,17 +131,55 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <script>
 {
 /*calc*/
-const START=20*60+30, END=24*60+7*60+30; // 20:30 le soir -> 7:30 le lendemain, en minutes depuis minuit du soir
+// Règles reprises du fichier Excel « calculatrice astreinte » (macros Renseignement et Traitement).
+// Toutes les heures sont en minutes depuis minuit du jour de début d'astreinte (J).
+const P1S=17*60, P1E=1440+4*60;          // Plage 1 : 17 h 00 (J) -> 4 h 00 (J+1)
+const P2S=20*60+30, P2E=1440+7*60+30;    // Plage 2 : 20 h 30 (J) -> 7 h 30 (J+1)
+const MINI=60;                           // Inter-intervention mini : 1 h
+const NORM=1440+7*60+30;                 // Heure de reprise normale : 7 h 30 (J+1)
+const SEUIL=6*60;                        // Au-delà de 6 h de rattrapage : reprise J+2 à 7 h 30
+const tmin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+// Saisie (macro Renseignement) : rattache chaque heure au bon jour et la borne entre 17 h et 7 h 30.
+function place(x){
+  const a=tmin(x.d),b=tmin(x.f);
+  let s=a>=P1S?a:a>P2E-1440?P1S:a+1440;            // début avant 17 h le jour J -> 17 h
+  let e=b>=P1S?b:Math.min(b,P2E-1440)+1440;        // fin après 7 h 30 le lendemain -> 7 h 30
+  return{s,e,clampS:a<P1S&&a>P2E-1440,clampE:b<P1S&&b>P2E-1440};
+}
+// Les durées passent par Hour()/Minute() en VBA : valeur absolue, modulo 24 h.
+const v=x=>Math.abs(x)%1440;
 function calc(S){
-  const abs=t=>{const[h,m]=t.split(':').map(Number);const a=h*60+m;return a>=720?a:a+1440};
-  const ivs=S.iv.filter(x=>x.d&&x.f).map(x=>{const d=abs(x.d);let f=abs(x.f);if(f<d)f+=1440;const c=Math.max(0,Math.min(f,END)-Math.max(d,START));return{d,f,c}});
-  const counted=ivs.reduce((s,x)=>s+x.c,0);
-  const total=ivs.reduce((s,x)=>s+x.f-x.d,0);
-  const lastEnd=ivs.length?Math.max(...ivs.map(x=>x.f)):null;
-  if(S.off)return{off:true,ivs,counted,total,lastEnd,reprise:END,delay:0};
-  if(S.prev)return{off:false,prevOff:true,ivs,counted,total,lastEnd,reprise:END,delay:0};
-  const reprise=END+counted;
-  return{off:false,ivs,counted,total,lastEnd,reprise,delay:counted};
+  const real=S.iv.filter(x=>x.d&&x.f).map(place);
+  const err=real.some(r=>r.e<r.s)?"Une intervention finit avant de commencer : vérifie les heures.":null;
+  const ivs=[...real].sort((a,b)=>a.s-b.s);
+  const overlap=ivs.some((r,i)=>i&&r.s<ivs[i-1].e);
+  const rows=[{s:P1S,e:P1S,f:1},...ivs,{s:P2E,e:P2E,f:1}];
+  const n=rows.length;
+  rows.forEach((r,i)=>{
+    const last=i===n-1,first=i===0,ns=last?0:rows[i+1].s,pe=first?0:rows[i-1].e;
+    r.E=v(r.s>=P1S&&r.s<P1E?Math.min(r.e,P1E)-r.s:0);
+    r.F=v(r.s>=P2S?(r.s<P2E?Math.min(r.e,P2E)-r.s:0):(r.e>P2S?Math.min(r.e,P2E)-P2S:0));
+    r.G=v(last?0:r.e>=P1S?(r.e<P1E?(ns<P1E?ns-r.e:0):(r.s<P1E?P1E-P1S:0)):0);
+    r.H=r.s!==r.e&&r.G<MINI?r.G:0;
+    r.I=v(last?0:r.e>=P2S?(r.e<P2E?(ns<P2E?ns-r.e:0):P2E-P2S):0);
+    r.J=r.s!==r.e&&r.I<MINI?r.I:0;
+    r.K=v(r.s>P1S?(first?r.s-P1S:(r.s<P1E?r.s-pe:P1E-pe)):0);
+    r.L=v(r.s>P2S?(first?r.s-P2S:(r.s<P2E?(pe>=P2S?r.s-pe:r.s-P2S):P2E-pe)):0);
+  });
+  const body=rows.slice(0,-1),sum=k=>body.reduce((t,r)=>t+r[k],0);
+  const p1={travail:sum('E'),ecarts:sum('H'),repos:Math.max(...rows.map(r=>r.K))};
+  const p2={travail:sum('F'),ecarts:sum('J'),repos:Math.max(...rows.map(r=>r.L))};
+  p1.ratt=p1.travail+p1.ecarts;p2.ratt=p2.travail+p2.ecarts;
+  let plage,ratt;
+  if(p1.repos>p2.repos){plage=1;ratt=p1.ratt}
+  else if(p1.repos<p2.repos){plage=2;ratt=p2.ratt}
+  else{plage=0;ratt=Math.max(p1.ratt,p2.ratt)}
+  const total=ivs.reduce((t,r)=>t+r.e-r.s,0);
+  const base={ivs,real,err,overlap,p1,p2,plage,total};
+  if(S.off)return{...base,off:true,reprise:NORM,delay:0,ratt};
+  if(S.prev)return{...base,prevOff:true,reprise:NORM,delay:0,ratt};
+  if(ratt>SEUIL)return{...base,ratt,full:true,reprise:NORM+1440,delay:1440};
+  return{...base,ratt,reprise:NORM+ratt,delay:ratt};
 }
 /*endcalc*/
 
@@ -215,36 +255,43 @@ function render(){
   save();
   const r=calc(S),out=$('hero');
   let j=0;
-  S.iv.forEach((v,i)=>{const c=$('du'+i);if(v.d&&v.f){const x=r.ivs[j++];c.textContent=dur(x.f-x.d)+(x.c<x.f-x.d?' · '+dur(x.c)+' après 20 h 30':'')}else c.textContent=''});
-  $('tot').textContent=r.ivs.length?dur(r.counted)+' comptées':'';
+  S.iv.forEach((v,i)=>{const c=$('du'+i);if(v.d&&v.f){const x=r.real[j++];c.textContent=(x.e>=x.s?dur(x.e-x.s):'heures à vérifier')+(x.clampS?' · compté à partir de 17 h':'')+(x.clampE?" · compté jusqu'à 7 h 30":'')}else c.textContent=''});
+  $('tot').textContent=r.ivs.length&&!r.err?dur(r.total)+' au total':'';
+  if(r.err){out.className='hero late';out.innerHTML='<div class="k">À corriger</div><p class="warn"></p>';out.querySelector('.warn').textContent=r.err;lastText='';return}
   const late=!r.off&&r.delay>0;
   out.className='hero'+(r.off?' off':late?' late':'');
   const nd=nextDay(),wk=new Date(nd);while(wk.getDay()===0||wk.getDay()===6||holiday(wk))wk.setDate(wk.getDate()+1);
+  const head=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.s)} à ${hm(x.e)}`).join('\n');
   if(r.off){
     out.innerHTML=`<div class="k">${dlong(nd)[0].toUpperCase()+dlong(nd).slice(1)}</div>
       <div class="big txt">Pas de travail</div>
       <div class="day">Aucun décalage. ${S.offWhy?`Reprise ${dlong(wk)} à 7 h 30.`:''}</div>
-      <span class="chip">Jour non travaillé</span>
-      ${r.ivs.length?`<p class="why">${dur(r.total)} d'intervention cette nuit, sans effet sur la reprise.</p>`:''}`;
-    lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nLendemain non travaillé : pas de décalage.`;
+      <span class="chip">Jour non travaillé</span>`;
+    lastText=head+`\nLendemain non travaillé : pas de décalage.`;
     return;
   }
-  const why=r.prevOff?`Pas travaillé le ${thisDay().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}${S.prevWhy&&!/^(Samedi|Dimanche)$/.test(S.prevWhy)?' ('+S.prevWhy+')':''} : pas de décalage${r.ivs.length?', même avec '+dur(r.total)+' d\'intervention':''}.`
-    :!r.ivs.length?"Pas d'intervention : reprise à l'heure normale."
-    :r.counted?`<b>${dur(r.counted)}</b> d'intervention après 20 h 30, ajoutées à la reprise normale de 7 h 30.`
-    :"Aucune intervention après 20 h 30 : reprise à l'heure normale.";
-  const start=START-30,end=Math.max(r.reprise,END)+30,W=end-start,pc=a=>((Math.max(a,start)-start)/W*100).toFixed(2)+'%',wd=(a,b)=>((Math.min(b,end)-Math.max(a,start))/W*100).toFixed(2)+'%';
-  let bars=r.ivs.filter(x=>x.f>start).map(x=>`<i class="w" style="left:${pc(x.d)};width:${wd(x.d,Math.max(x.f,x.d+8))}"></i>`).join('');
-  if(r.delay)bars+=`<i class="s" style="left:${pc(END)};width:${wd(END,END+r.counted)}"></i>`;
-  const ticks=[START,24*60,26*60+60,END,...(r.delay>=90?[r.reprise]:[])].map(t=>`<span style="left:${((t-start)/W*100).toFixed(2)}%">${hh(t)}</span>`);
+  const PL=['les deux plages (égalité)','17 h – 4 h','20 h 30 – 7 h 30'];
+  const pr=r.plage===1?r.p1:r.plage===2?r.p2:(r.p2.ratt>r.p1.ratt?r.p2:r.p1);
+  let why;
+  if(r.prevOff)why=`Pas travaillé le ${thisDay().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}${S.prevWhy&&!/^(Samedi|Dimanche)$/.test(S.prevWhy)?' ('+S.prevWhy+')':''} : pas de décalage.`;
+  else if(!r.ivs.length)why="Pas d'intervention : reprise à l'heure normale.";
+  else why=`Plage retenue : <b>${PL[r.plage]}</b>. Rattrapage : <b>${dur(r.ratt)}</b>`+(pr.ecarts?` (${dur(pr.travail)} d'intervention + ${dur(pr.ecarts)} d'écarts de moins d'1 h)`:'')+'.'+(r.full?' Plus de 6 h : la journée est récupérée.':'');
+  const start=P1S-30,end=r.full?NORM+60:Math.max(r.reprise,NORM)+30,W=end-start,pc=a=>((Math.max(a,start)-start)/W*100).toFixed(2)+'%',wd=(a,b)=>((Math.min(b,end)-Math.max(a,start))/W*100).toFixed(2)+'%';
+  let bars=`<i class="n" style="left:${pc(P1S)};width:${wd(P1S,P1E)};top:0;bottom:50%"></i><i class="n" style="left:${pc(P2S)};width:${wd(P2S,P2E)};top:50%;bottom:0;opacity:.6"></i>`;
+  bars+=r.ivs.map(x=>`<i class="w" style="left:${pc(x.s)};width:${wd(x.s,Math.max(x.e,x.s+8))}"></i>`).join('');
+  if(r.delay&&!r.full)bars+=`<i class="s" style="left:${pc(NORM)};width:${wd(NORM,NORM+r.delay)}"></i>`;
+  const ticks=[P1S,P2S,1440,P1E,NORM].filter(t=>t<end).map(t=>`<span style="left:${((t-start)/W*100).toFixed(2)}%">${hh(t)}</span>`);
+  const card=(k,p)=>`<div class="pl${r.plage===k||(!r.plage&&p===pr)?' on':''}"><b>${PL[k]}</b><dl><dt>Intervention</dt><dd>${dur(p.travail)}</dd><dt>Écarts &lt; 1 h</dt><dd>${dur(p.ecarts)}</dd><dt>Plus long repos</dt><dd>${dur(p.repos)}</dd><dt>Rattrapage</dt><dd>${dur(p.ratt)}</dd></dl></div>`;
   out.innerHTML=`<div class="k">Tu peux reprendre à</div>
     <div class="big">${hm(r.reprise)}</div>
     <div class="day">${day(r.reprise)}</div>
-    <span class="chip">${late?'Décalée de '+dur(r.delay):'Heure normale'}</span>
+    <span class="chip">${r.full?'Journée récupérée':late?'Décalée de '+dur(r.delay):'Heure normale'}</span>
     <p class="why">${why}</p>
+    ${r.overlap?'<p class="warn">Deux interventions se chevauchent : vérifie les heures.</p>':''}
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
-    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.delay?'<span style="--c:var(--volt)">Décalage</span>':''}</div>`;
-  lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nTemps compté après 20 h 30 : ${dur(r.counted)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
+    <div class="legend"><span style="--c:var(--late)">Intervention</span><span style="--c:#3b5a80">Plages 17 h–4 h et 20 h 30–7 h 30</span>${r.delay&&!r.full?'<span style="--c:var(--volt)">Rattrapage</span>':''}</div>
+    ${r.ivs.length&&!r.prevOff?`<details class="det"><summary>Détail du calcul</summary><div class="pls">${card(1,r.p1)}${card(2,r.p2)}</div><p class="why">On garde la plage où ton plus long repos d'affilée est le plus long. En cas d'égalité, on garde le plus grand rattrapage.</p></details>`:''}`;
+  lastText=head+`\nPlage retenue : ${PL[r.plage]}\nRattrapage : ${dur(r.ratt)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
 }
 
 applyAuto();renderTop();renderIvs();render();
