@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Repos d'astreinte</title>
-<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne l'heure de reprise du travail après une nuit d'astreinte, avec la règle des 11 heures de repos consécutif. On règle la fin du poste, chaque intervention et l'heure d'embauche par quarts d'heure, et un grand cadran affiche l'heure de reprise et le décalage. Thème nuit bleu profond avec un accent jaune électrique.">
+<meta name="claude:search" content="Calculatrice de l'équipe électrique qui donne l'heure de reprise du travail après une nuit d'astreinte. Les heures d'intervention faites entre 20 h 30 et 7 h 30 décalent d'autant la reprise normale de 7 h 30, sauf si le lendemain n'est pas travaillé (week-end, jour férié). On saisit chaque intervention par quarts d'heure et un grand cadran affiche l'heure de reprise. Thème nuit bleu profond avec un accent jaune électrique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1b2e;--bg2:#10263f;--card:#142e4c;--line:#25476d;--ink:#f4f7fb;--soft:#9fb4cc;--volt:#ffd23f;--ok:#4ade80;--late:#ff7a59}
+:root{color-scheme:dark;--bg:#0b1b2e;--bg2:#10263f;--card:#142e4c;--line:#25476d;--ink:#f4f7fb;--soft:#9fb4cc;--volt:#ffd23f;--ok:#4ade80;--late:#ff7a59;--off:#7cc4ff}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow-x:clip;background:radial-gradient(120% 60% at 50% 0,#173a63 0,var(--bg) 70%) no-repeat,var(--bg)}
@@ -20,29 +20,33 @@ h1{font-size:24px;line-height:1.1;margin:0;font-weight:800}
 .hero{background:var(--card);border-radius:20px;padding:22px 20px 18px;border:1px solid var(--line);position:relative;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--ok)}
 .hero.late::before{background:var(--late)}
+.hero.off::before{background:var(--off)}
 .k{font-size:14px;color:var(--soft);font-weight:600}
 .big{font-size:clamp(64px,19vw,96px);font-weight:800;line-height:.95;letter-spacing:-.02em;margin:6px 0 2px;color:var(--volt);font-variant-numeric:tabular-nums}
+.big.txt{font-size:clamp(34px,9vw,48px);line-height:1.05}
 .day{font-size:17px;color:var(--ink)}
 .chip{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px;background:rgba(74,222,128,.15);color:var(--ok)}
 .late .chip{background:rgba(255,122,89,.15);color:var(--late)}
+.off .chip{background:rgba(124,196,255,.15);color:var(--off)}
 .why{margin:12px 0 0;color:var(--soft)}
 .why b{color:var(--ink)}
 .tl{position:relative;height:14px;border-radius:99px;background:var(--bg2);margin:18px 0 4px;overflow:hidden}
 .tl i{position:absolute;top:0;bottom:0}
 .tl .w{background:var(--late)}
-.tl .r{background:var(--ok);opacity:.7}
-.tl .e{width:3px;background:var(--volt)}
+.tl .n{background:#3b5a80}
+.tl .s{background:var(--volt);opacity:.85}
 .ticks{position:relative;height:18px;font-size:12px;color:var(--soft)}
 .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-top:6px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.note{margin:12px 0 0;font-size:14px;color:var(--soft);border-left:3px solid var(--late);padding-left:10px}
 .step{margin-top:22px}
 .sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
-.n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--volt);color:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center;transform:translateY(5px)}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--volt);color:var(--bg);font-weight:800;font-size:14px;display:grid;place-items:center;transform:translateY(5px)}
 h2{font-size:18px;margin:0;font-weight:700}
 .sh small{color:var(--soft);font-size:14px;margin-left:auto}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.tp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tp{display:inline-flex;align-items:center;gap:10px}
 .tp select{appearance:none;-webkit-appearance:none;font:inherit;font-size:22px;font-weight:700;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;width:78px;text-align:center;text-align-last:center;padding:0 6px;cursor:pointer}
 .tp .hh{font-size:20px;font-weight:700;color:var(--soft)}
 .q{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px}
@@ -51,9 +55,9 @@ h2{font-size:18px;margin:0;font-weight:700}
 .iv{display:grid;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
 .iv:first-child{border-top:0;padding-top:0}
 .ivh{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-weight:700}
-.tp-wrap{display:flex;align-items:center;gap:8px}
 .ivh .d{order:3;width:100%;color:var(--soft);font-weight:600;font-size:14px}
 .ivh .x{margin-left:auto;font:inherit;font-size:14px;color:var(--soft);background:none;border:0;min-height:36px;padding:0 6px;cursor:pointer;text-decoration:underline}
+.tp-wrap{display:flex;align-items:center;gap:8px}
 .lbl{display:inline-block;width:34px;color:var(--soft);font-size:14px;font-weight:600}
 .empty{color:var(--soft);margin:0}
 .add{width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:16px;color:var(--volt);background:transparent;border:2px dashed var(--line);border-radius:14px;min-height:52px;cursor:pointer}
@@ -64,12 +68,18 @@ h2{font-size:18px;margin:0;font-weight:700}
 #msg{width:100%;text-align:center;color:var(--ok);font-size:14px;min-height:20px}
 .date{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .date input{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 12px;color-scheme:dark}
+.next{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.next b{display:block}
+.next span{color:var(--soft);font-size:14px}
+.sw{flex:none;position:relative;width:56px;height:32px;border-radius:99px;border:0;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:left .15s}
+.sw[aria-checked=true]{background:var(--off)}
+.sw[aria-checked=true]::after{left:28px;background:var(--bg)}
 details{margin-top:22px;color:var(--soft)}
 summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:32px}
 details ul{padding-left:20px}
-.warn{color:var(--late);font-weight:700;margin:10px 0 0}
 select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
-@media(max-width:420px){.tp{gap:6px;flex-wrap:nowrap}.tp select{width:60px;font-size:20px}.q button{min-width:38px}.lbl{width:22px}.tp-wrap{gap:6px}}
+@media(max-width:420px){.tp{gap:6px}.tp select{width:60px;font-size:20px}.q button{min-width:38px}.lbl{width:22px}.tp-wrap{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -83,20 +93,17 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <section class="hero" id="hero" aria-live="polite"></section>
 
 <div class="step">
-  <div class="sh"><span class="n">1</span><h2>Fin de ton poste</h2><small>la veille</small></div>
-  <div class="box"><div class="date"><span class="lbl">Le</span><input type="date" id="date" aria-label="Date du début d'astreinte"></div>
-  <div style="height:10px"></div><div id="tp-fin"></div></div>
+  <div class="sh"><span class="num">1</span><h2>Ta nuit d'astreinte</h2></div>
+  <div class="box">
+    <div class="date"><span class="lbl">Du</span><input type="date" id="date" aria-label="Soir du début de la nuit d'astreinte"><span id="nextday" class="team"></span></div>
+    <div class="next"><div><b>Demain, jour non travaillé</b><span id="offwhy">Week-end, jour férié, congé…</span></div><button class="sw" id="off" role="switch" aria-checked="false" aria-label="Demain, jour non travaillé"></button></div>
+  </div>
 </div>
 
 <div class="step">
-  <div class="sh"><span class="n">2</span><h2>Tes interventions</h2><small id="tot"></small></div>
+  <div class="sh"><span class="num">2</span><h2>Tes interventions</h2><small id="tot"></small></div>
   <div class="box"><div id="ivs"></div></div>
   <button class="add" id="add">+ Ajouter une intervention</button>
-</div>
-
-<div class="step">
-  <div class="sh"><span class="n">3</span><h2>Ton embauche normale</h2></div>
-  <div class="box"><div id="tp-emb"></div></div>
 </div>
 
 <div class="row">
@@ -108,10 +115,11 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <details>
 <summary>Comment c'est calculé</summary>
 <ul>
-<li>Chaque intervention interrompt le repos. Les 11 h repartent de zéro à la fin de la dernière intervention.</li>
-<li>Reprise = fin de la dernière intervention + 11 h. Si c'est avant ton embauche normale, tu reprends à l'heure normale.</li>
-<li>Si tu as déjà eu 11 h de repos d'affilée (après ton poste ou entre deux interventions), le repos est acquis : reprise à l'heure normale.</li>
-<li>Le passage de minuit est automatique. Saisis les interventions dans l'ordre.</li>
+<li>La reprise normale est à <b>7 h 30</b>.</li>
+<li>On additionne le temps d'intervention fait entre <b>20 h 30</b> et 7 h 30. La reprise est décalée d'autant. Exemple : 1 h 45 d'intervention dans la nuit donne une reprise à 9 h 15.</li>
+<li>Le temps d'intervention fait avant 20 h 30 ne compte pas.</li>
+<li>Si le lendemain n'est pas travaillé (samedi, dimanche, jour férié, ou congé que tu coches), il n'y a pas de décalage.</li>
+<li>Les week-ends et jours fériés sont reconnus automatiquement. Tu peux changer l'interrupteur si besoin.</li>
 </ul>
 </details>
 </main>
@@ -119,24 +127,16 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <script>
 {
 /*calc*/
+const START=20*60+30, END=24*60+7*60+30; // 20:30 le soir -> 7:30 le lendemain, en minutes depuis minuit du soir
 function calc(S){
-  const R=660;
-  let cur=null;
-  const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
-  const place=t=>{let a=mins(t);if(cur!=null){a+=Math.floor(cur/1440)*1440;while(a<cur)a+=1440}cur=a;return a};
-  const fin=S.fin?place(S.fin):null;
-  const ivs=S.iv.filter(x=>x.d&&x.f).map(x=>{const d=place(x.d),f=place(x.f);return{d,f}});
-  if(!S.emb)return{err:"Choisis l'heure d'embauche normale."};
-  const ref=fin!=null?fin:ivs.length?ivs[0].d:null;
-  let emb=mins(S.emb);
-  if(ref!=null){emb+=Math.floor(ref/1440)*1440;while(emb<=ref)emb+=1440}
-  if(!ivs.length)return{fin,ivs,emb,reprise:emb,delay:0,acquired:null,lastEnd:null};
-  let prev=fin,acquired=null;
-  for(const v of ivs){if(prev!=null&&v.d-prev>=R&&!acquired)acquired={from:prev,to:v.d};prev=v.f}
-  const lastEnd=ivs[ivs.length-1].f;
-  const reprise=acquired?Math.max(emb,lastEnd):Math.max(emb,lastEnd+R);
-  const span=lastEnd-(ref??0);
-  return{fin,ivs,emb,reprise,delay:reprise-emb,acquired,lastEnd,warn:span>1440?"Les interventions s'étalent sur plus de 24 h : vérifie qu'elles sont dans l'ordre.":null};
+  const abs=t=>{const[h,m]=t.split(':').map(Number);const a=h*60+m;return a>=720?a:a+1440};
+  const ivs=S.iv.filter(x=>x.d&&x.f).map(x=>{const d=abs(x.d);let f=abs(x.f);if(f<d)f+=1440;const c=Math.max(0,Math.min(f,END)-Math.max(d,START));return{d,f,c}});
+  const counted=ivs.reduce((s,x)=>s+x.c,0);
+  const total=ivs.reduce((s,x)=>s+x.f-x.d,0);
+  const lastEnd=ivs.length?Math.max(...ivs.map(x=>x.f)):null;
+  if(S.off)return{off:true,ivs,counted,total,lastEnd,reprise:END,delay:0};
+  const reprise=END+counted;
+  return{off:false,ivs,counted,total,lastEnd,reprise,delay:counted,short11:lastEnd!=null&&lastEnd+660>reprise?lastEnd+660:null};
 }
 /*endcalc*/
 
@@ -144,84 +144,102 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const defDate=()=>{const d=new Date();if(d.getHours()<12)d.setDate(d.getDate()-1);return ymd(d)};
-const KEY='astreinte-repos-v2';
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)}
+function holiday(dt){
+  const y=dt.getFullYear(),k=pad(dt.getMonth()+1)+'-'+pad(dt.getDate());
+  const fixed={'01-01':"Jour de l'an",'05-01':'Fête du travail','05-08':'8 mai 1945','07-14':'Fête nationale','08-15':'Assomption','11-01':'Toussaint','11-11':'Armistice','12-25':'Noël'};
+  if(fixed[k])return fixed[k];
+  const e=easter(y),add=n=>{const x=new Date(e);x.setDate(x.getDate()+n);return ymd(x)},s=ymd(dt);
+  if(s===add(1))return 'Lundi de Pâques';if(s===add(39))return 'Ascension';if(s===add(50))return 'Lundi de Pentecôte';
+  return null;
+}
+const KEY='astreinte-repos-v3';
 const q15=t=>{if(!t)return '';const[h,m]=t.split(':').map(Number);const r=Math.round(m/15)*15;return pad((h+(r==60?1:0))%24)+':'+pad(r%60)};
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem('astreinte-repos-v1'))}catch(e){}
-if(!S||!Array.isArray(S.iv))S={fin:'17:00',emb:'08:00',iv:[{d:'23:15',f:'00:30'},{d:'03:45',f:'04:15'}]};
-S.fin=q15(S.fin)||'17:00';S.emb=q15(S.emb)||'08:00';S.iv.forEach(v=>{v.d=q15(v.d);v.f=q15(v.f)});
+try{S=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem('astreinte-repos-v2'))}catch(e){}
+if(!S||!Array.isArray(S.iv))S={iv:[{d:'23:15',f:'00:30'},{d:'03:45',f:'04:15'}]};
+S.iv=S.iv.map(v=>({d:q15(v.d),f:q15(v.f)}));
 S.date=defDate();
 
+function nextDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d+1)}
+function autoOff(){const n=nextDay(),w=n.getDay(),h=holiday(n);return w===0||w===6?(w===6?'Samedi':'Dimanche'):h}
+function applyAuto(){const r=autoOff();S.off=!!r;S.offWhy=r}
+
 const H=Array.from({length:24},(_,i)=>pad(i)),Q=['00','15','30','45'];
-function tp(key,val,label,optional){
+function tp(key,val,label){
   const[h,m]=val?val.split(':'):['','00'];
   return `<div class="tp" data-key="${key}">
-    <select aria-label="${label}, heure">${optional?'<option value="">--</option>':''}${H.map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select><span class="hh">h</span>
+    <select aria-label="${label}, heure"><option value="">--</option>${H.map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('')}</select><span class="hh">h</span>
     <span class="q" role="group" aria-label="${label}, minutes">${Q.map(x=>`<button type="button" data-q="${x}" aria-pressed="${x===m}">${x}</button>`).join('')}</span>
   </div>`;
 }
 function readTp(el){const h=el.querySelector('select').value,m=el.querySelector('[aria-pressed=true]').dataset.q;return h?h+':'+m:''}
-function setVal(key,v){if(key==='fin'||key==='emb')S[key]=v;else S.iv[+key.slice(1)][key[0]]=v}
+function setVal(key,v){S.iv[+key.slice(1)][key[0]]=v}
 
 const toDate=a=>{const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d,0,a)};
-const hm=a=>{const d=toDate(a);return pad(d.getHours())+':'+pad(d.getMinutes())};
-const hh=a=>{const d=toDate(a);return d.getHours()+' h'};
+const hm=a=>{const d=toDate(a);return pad(d.getHours())+' h '+pad(d.getMinutes())};
+const hh=a=>{const d=toDate(a);return d.getHours()+' h'+(d.getMinutes()?pad(d.getMinutes()):'')};
 const day=a=>toDate(a).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-const dshort=a=>toDate(a).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
+const dlong=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
 const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+' h'+(r?' '+pad(r):'')):r+' min'};
 let lastText='';
-function save(){try{const{date,...rest}=S;localStorage.setItem(KEY,JSON.stringify(rest))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({iv:S.iv}))}catch(e){}}
 
-function renderStatic(){
+function renderTop(){
   $('date').value=S.date;
-  $('tp-fin').innerHTML=tp('fin',S.fin,'Fin du poste');
-  $('tp-emb').innerHTML=tp('emb',S.emb,'Embauche normale');
+  $('nextday').textContent='au '+dlong(nextDay());
+  $('off').setAttribute('aria-checked',!!S.off);
+  $('offwhy').textContent=S.offWhy?S.offWhy+' : reconnu automatiquement':'Week-end, jour férié, congé…';
 }
 function renderIvs(){
   $('ivs').innerHTML=S.iv.length?S.iv.map((v,i)=>`<div class="iv">
     <div class="ivh">Intervention ${i+1}<span class="d" id="du${i}"></span><button class="x" data-del="${i}" aria-label="Supprimer l'intervention ${i+1}">Supprimer</button></div>
-    <div class="tp-wrap"><span class="lbl">De</span>${tp('d'+i,v.d,'Début intervention '+(i+1),true).replace('<div class="tp"','<div class="tp" style="display:inline-flex"')}</div>
-    <div class="tp-wrap"><span class="lbl">À</span>${tp('f'+i,v.f,'Fin intervention '+(i+1),true).replace('<div class="tp"','<div class="tp" style="display:inline-flex"')}</div>
-  </div>`).join(''):'<p class="empty">Aucune intervention. Ajoute-les une par une, dans l\'ordre.</p>';
+    <div class="tp-wrap"><span class="lbl">De</span>${tp('d'+i,v.d,'Début intervention '+(i+1))}</div>
+    <div class="tp-wrap"><span class="lbl">À</span>${tp('f'+i,v.f,'Fin intervention '+(i+1))}</div>
+  </div>`).join(''):'<p class="empty">Aucune intervention. Ajoute-les une par une.</p>';
 }
 
 function render(){
   save();
   const r=calc(S),out=$('hero');
-  if(r.err){out.innerHTML='<p class="warn"></p>';out.firstChild.textContent=r.err;lastText='';return}
-  let j=0,total=0;
-  S.iv.forEach((v,i)=>{const c=$('du'+i);if(v.d&&v.f){const x=r.ivs[j++];total+=x.f-x.d;c.textContent=dshort(x.d)+(dshort(x.f)!==dshort(x.d)?' → '+dshort(x.f):'')+' · '+dur(x.f-x.d)}else c.textContent=''});
-  $('tot').textContent=r.ivs.length?dur(total)+' au total':'';
-  const late=r.delay>0;
-  let why;
-  if(!r.ivs.length)why="Pas d'intervention : tu reprends à l'heure normale.";
-  else if(r.acquired)why=`Repos déjà acquis : <b>${dur(r.acquired.to-r.acquired.from)}</b> d'affilée entre ${hm(r.acquired.from)} et ${hm(r.acquired.to)}.`;
-  else why=`Dernière intervention finie à <b>${hm(r.lastEnd)}</b>, plus 11 h de repos, donne <b>${hm(r.lastEnd+660)}</b>.`+(late?'':` C'est avant ton embauche de ${hm(r.emb)}.`);
-  const start=r.fin!=null?r.fin:r.emb-60;
-  const end=Math.max(r.reprise,r.emb)+30,W=end-start,pc=a=>((a-start)/W*100).toFixed(2)+'%',wd=m=>(m/W*100).toFixed(2)+'%';
-  let bars=r.ivs.map(x=>`<i class="w" style="left:${pc(x.d)};width:${wd(Math.max(x.f-x.d,8))}"></i>`).join('');
-  if(r.ivs.length&&!r.acquired)bars=`<i class="r" style="left:${pc(r.lastEnd)};width:${wd(660)}"></i>`+bars;
-  bars+=`<i class="e" style="left:${pc(r.emb)}"></i>`;
-  const step=W>1080?240:W>600?180:120,ticks=[];
-  for(let t=Math.ceil(start/step)*step;t<end;t+=step){const p=(t-start)/W*100;if(p>6&&p<94)ticks.push(`<span style="left:${p}%">${hh(t)}</span>`)}
-  out.className='hero'+(late?' late':'');
+  let j=0;
+  S.iv.forEach((v,i)=>{const c=$('du'+i);if(v.d&&v.f){const x=r.ivs[j++];c.textContent=dur(x.f-x.d)+(x.c<x.f-x.d?' · '+dur(x.c)+' après 20 h 30':'')}else c.textContent=''});
+  $('tot').textContent=r.ivs.length?dur(r.counted)+' comptées':'';
+  const late=!r.off&&r.delay>0;
+  out.className='hero'+(r.off?' off':late?' late':'');
+  const nd=nextDay(),wk=new Date(nd);while(wk.getDay()===0||wk.getDay()===6||holiday(wk))wk.setDate(wk.getDate()+1);
+  if(r.off){
+    out.innerHTML=`<div class="k">Demain, ${dlong(nd)}</div>
+      <div class="big txt">Pas de travail</div>
+      <div class="day">Aucun décalage. ${S.offWhy?`Reprise ${dlong(wk)} à 7 h 30.`:''}</div>
+      <span class="chip">Jour non travaillé</span>
+      ${r.ivs.length?`<p class="why">${dur(r.total)} d'intervention cette nuit, sans effet sur la reprise.</p>`:''}`;
+    lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nLendemain non travaillé : pas de décalage.`;
+    return;
+  }
+  const why=!r.ivs.length?"Pas d'intervention : reprise à l'heure normale."
+    :r.counted?`<b>${dur(r.counted)}</b> d'intervention après 20 h 30, ajoutées à la reprise normale de 7 h 30.`
+    :"Aucune intervention après 20 h 30 : reprise à l'heure normale.";
+  const start=START-30,end=Math.max(r.reprise,END)+30,W=end-start,pc=a=>((Math.max(a,start)-start)/W*100).toFixed(2)+'%',wd=(a,b)=>((Math.min(b,end)-Math.max(a,start))/W*100).toFixed(2)+'%';
+  let bars=r.ivs.filter(x=>x.f>start).map(x=>`<i class="w" style="left:${pc(x.d)};width:${wd(x.d,Math.max(x.f,x.d+8))}"></i>`).join('');
+  if(r.counted)bars+=`<i class="s" style="left:${pc(END)};width:${wd(END,END+r.counted)}"></i>`;
+  const ticks=[START,24*60,26*60+60,END,...(r.counted>=90?[r.reprise]:[])].map(t=>`<span style="left:${((t-start)/W*100).toFixed(2)}%">${hh(t)}</span>`);
   out.innerHTML=`<div class="k">Tu peux reprendre à</div>
-    <div class="big">${hm(r.reprise).replace(':',' h ')}</div>
+    <div class="big">${hm(r.reprise)}</div>
     <div class="day">${day(r.reprise)}</div>
-    <span class="chip">${late?'Reprise décalée de '+dur(r.delay):'Heure normale'}</span>
+    <span class="chip">${late?'Décalée de '+dur(r.delay):'Heure normale'}</span>
     <p class="why">${why}</p>
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
-    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.ivs.length&&!r.acquired?'<span style="--c:var(--ok)">11 h de repos</span>':''}<span style="--c:var(--volt)">Embauche</span></div>
-    ${r.warn?'<p class="warn"></p>':''}`;
-  if(r.warn)out.querySelector('.warn').textContent=r.warn;
-  lastText=`Astreinte du ${day(start)}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`+(late?` (décalée de ${dur(r.delay)})`:' (heure normale)');
+    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.counted?'<span style="--c:var(--volt)">Décalage</span>':''}</div>
+    ${r.short11?`<p class="note">Pour info : 11 h de repos complet après la dernière intervention mèneraient à ${hm(r.short11)}.</p>`:''}`;
+  lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nTemps compté après 20 h 30 : ${dur(r.counted)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
 }
 
-renderStatic();renderIvs();render();
+applyAuto();renderTop();renderIvs();render();
 document.addEventListener('change',e=>{
   const t=e.target.closest('.tp');
   if(t){setVal(t.dataset.key,readTp(t));render()}
-  else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;render()}
+  else if(e.target.id==='date'&&e.target.value){S.date=e.target.value;applyAuto();renderTop();render()}
 });
 document.addEventListener('click',e=>{
   const qb=e.target.closest('[data-q]');
@@ -229,8 +247,9 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){S.iv.splice(+d.dataset.del,1);renderIvs();render()}
 });
+$('off').addEventListener('click',()=>{S.off=!S.off;S.offWhy=S.off&&autoOff()||null;renderTop();render()});
 $('add').addEventListener('click',()=>{S.iv.push({d:'',f:''});renderIvs();render();$('ivs').lastElementChild.querySelector('select').focus()});
-$('reset').addEventListener('click',()=>{S={fin:S.fin,emb:S.emb,date:defDate(),iv:[{d:'',f:''}]};renderStatic();renderIvs();render();$('msg').textContent='Prêt pour une nouvelle astreinte';setTimeout(()=>$('msg').textContent='',2500)});
+$('reset').addEventListener('click',()=>{S={date:defDate(),iv:[{d:'',f:''}]};applyAuto();renderTop();renderIvs();render();$('msg').textContent='Prêt pour une nouvelle astreinte';setTimeout(()=>$('msg').textContent='',2500)});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('msg').textContent='Résultat copié'}catch(e){$('msg').textContent='Copie impossible ici'}setTimeout(()=>$('msg').textContent='',2500)});
 }
 </script>
