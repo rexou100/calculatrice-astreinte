@@ -96,7 +96,8 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
   <div class="sh"><span class="num">1</span><h2>Ta nuit d'astreinte</h2></div>
   <div class="box">
     <div class="date"><span class="lbl">Du</span><input type="date" id="date" aria-label="Soir du début de la nuit d'astreinte"><span id="nextday" class="team"></span></div>
-    <div class="next"><div><b>Demain, jour non travaillé</b><span id="offwhy">Week-end, jour férié, congé…</span></div><button class="sw" id="off" role="switch" aria-checked="false" aria-label="Demain, jour non travaillé"></button></div>
+    <div class="next"><div><b id="prevlbl">Jour du début non travaillé</b><span id="prevwhy">Pas travaillé la veille : pas de décalage</span></div><button class="sw" id="prev" role="switch" aria-checked="false" aria-label="Aujourd'hui, jour non travaillé"></button></div>
+    <div class="next"><div><b id="offlbl">Lendemain non travaillé</b><span id="offwhy">Week-end, jour férié, congé…</span></div><button class="sw" id="off" role="switch" aria-checked="false" aria-label="Demain, jour non travaillé"></button></div>
   </div>
 </div>
 
@@ -119,6 +120,7 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid 
 <li>On additionne le temps d'intervention fait entre <b>20 h 30</b> et 7 h 30. La reprise est décalée d'autant. Exemple : 1 h 45 d'intervention dans la nuit donne une reprise à 9 h 15.</li>
 <li>Le temps d'intervention fait avant 20 h 30 ne compte pas.</li>
 <li>Si le lendemain n'est pas travaillé (samedi, dimanche, jour férié, ou congé que tu coches), il n'y a pas de décalage.</li>
+<li>Si tu n'as pas travaillé la journée où commence l'astreinte (week-end, jour férié, congé), il n'y a pas de décalage non plus : reprise à 7 h 30.</li>
 <li>Les week-ends et jours fériés sont reconnus automatiquement. Tu peux changer l'interrupteur si besoin.</li>
 </ul>
 </details>
@@ -135,6 +137,7 @@ function calc(S){
   const total=ivs.reduce((s,x)=>s+x.f-x.d,0);
   const lastEnd=ivs.length?Math.max(...ivs.map(x=>x.f)):null;
   if(S.off)return{off:true,ivs,counted,total,lastEnd,reprise:END,delay:0};
+  if(S.prev)return{off:false,prevOff:true,ivs,counted,total,lastEnd,reprise:END,delay:0};
   const reprise=END+counted;
   return{off:false,ivs,counted,total,lastEnd,reprise,delay:counted};
 }
@@ -162,8 +165,11 @@ S.iv=S.iv.map(v=>({d:q15(v.d),f:q15(v.f)}));
 S.date=defDate();
 
 function nextDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d+1)}
-function autoOff(){const n=nextDay(),w=n.getDay(),h=holiday(n);return w===0||w===6?(w===6?'Samedi':'Dimanche'):h}
-function applyAuto(){const r=autoOff();S.off=!!r;S.offWhy=r}
+const offWhy=n=>{const w=n.getDay();return w===0?'Dimanche':w===6?'Samedi':holiday(n)};
+function thisDay(){const[y,m,d]=S.date.split('-').map(Number);return new Date(y,m-1,d)}
+function autoOff(){return offWhy(nextDay())}
+function autoPrev(){return offWhy(thisDay())}
+function applyAuto(){const r=autoOff(),p=autoPrev();S.off=!!r;S.offWhy=r;S.prev=!!p;S.prevWhy=p}
 
 const H=Array.from({length:24},(_,i)=>pad(i)),Q=['00','15','30','45'];
 function tp(key,val,label){
@@ -189,6 +195,12 @@ function renderTop(){
   $('date').value=S.date;
   $('nextday').textContent='au '+dlong(nextDay());
   $('off').setAttribute('aria-checked',!!S.off);
+  const dd=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'});
+  $('prevlbl').textContent=dd(thisDay())[0].toUpperCase()+dd(thisDay()).slice(1)+' non travaillé';
+  $('offlbl').textContent=dd(nextDay())[0].toUpperCase()+dd(nextDay()).slice(1)+' non travaillé';
+  $('prev').setAttribute('aria-label',$('prevlbl').textContent);$('off').setAttribute('aria-label',$('offlbl').textContent);
+  $('prev').setAttribute('aria-checked',!!S.prev);
+  $('prevwhy').textContent=S.prevWhy?S.prevWhy+' : reconnu automatiquement':'Pas travaillé la veille : pas de décalage';
   $('offwhy').textContent=S.offWhy?S.offWhy+' : reconnu automatiquement':'Week-end, jour férié, congé…';
 }
 function renderIvs(){
@@ -209,7 +221,7 @@ function render(){
   out.className='hero'+(r.off?' off':late?' late':'');
   const nd=nextDay(),wk=new Date(nd);while(wk.getDay()===0||wk.getDay()===6||holiday(wk))wk.setDate(wk.getDate()+1);
   if(r.off){
-    out.innerHTML=`<div class="k">Demain, ${dlong(nd)}</div>
+    out.innerHTML=`<div class="k">${dlong(nd)[0].toUpperCase()+dlong(nd).slice(1)}</div>
       <div class="big txt">Pas de travail</div>
       <div class="day">Aucun décalage. ${S.offWhy?`Reprise ${dlong(wk)} à 7 h 30.`:''}</div>
       <span class="chip">Jour non travaillé</span>
@@ -217,20 +229,21 @@ function render(){
     lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nLendemain non travaillé : pas de décalage.`;
     return;
   }
-  const why=!r.ivs.length?"Pas d'intervention : reprise à l'heure normale."
+  const why=r.prevOff?`Pas travaillé le ${thisDay().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}${S.prevWhy&&!/^(Samedi|Dimanche)$/.test(S.prevWhy)?' ('+S.prevWhy+')':''} : pas de décalage${r.ivs.length?', même avec '+dur(r.total)+' d\'intervention':''}.`
+    :!r.ivs.length?"Pas d'intervention : reprise à l'heure normale."
     :r.counted?`<b>${dur(r.counted)}</b> d'intervention après 20 h 30, ajoutées à la reprise normale de 7 h 30.`
     :"Aucune intervention après 20 h 30 : reprise à l'heure normale.";
   const start=START-30,end=Math.max(r.reprise,END)+30,W=end-start,pc=a=>((Math.max(a,start)-start)/W*100).toFixed(2)+'%',wd=(a,b)=>((Math.min(b,end)-Math.max(a,start))/W*100).toFixed(2)+'%';
   let bars=r.ivs.filter(x=>x.f>start).map(x=>`<i class="w" style="left:${pc(x.d)};width:${wd(x.d,Math.max(x.f,x.d+8))}"></i>`).join('');
-  if(r.counted)bars+=`<i class="s" style="left:${pc(END)};width:${wd(END,END+r.counted)}"></i>`;
-  const ticks=[START,24*60,26*60+60,END,...(r.counted>=90?[r.reprise]:[])].map(t=>`<span style="left:${((t-start)/W*100).toFixed(2)}%">${hh(t)}</span>`);
+  if(r.delay)bars+=`<i class="s" style="left:${pc(END)};width:${wd(END,END+r.counted)}"></i>`;
+  const ticks=[START,24*60,26*60+60,END,...(r.delay>=90?[r.reprise]:[])].map(t=>`<span style="left:${((t-start)/W*100).toFixed(2)}%">${hh(t)}</span>`);
   out.innerHTML=`<div class="k">Tu peux reprendre à</div>
     <div class="big">${hm(r.reprise)}</div>
     <div class="day">${day(r.reprise)}</div>
     <span class="chip">${late?'Décalée de '+dur(r.delay):'Heure normale'}</span>
     <p class="why">${why}</p>
     <div class="tl" aria-hidden="true">${bars}</div><div class="ticks" aria-hidden="true">${ticks.join('')}</div>
-    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.counted?'<span style="--c:var(--volt)">Décalage</span>':''}</div>`;
+    <div class="legend"><span style="--c:var(--late)">Intervention</span>${r.delay?'<span style="--c:var(--volt)">Décalage</span>':''}</div>`;
   lastText=`Astreinte du ${dlong(toDate(0))}\n`+r.ivs.map((x,i)=>`Intervention ${i+1} : ${hm(x.d)} à ${hm(x.f)}`).join('\n')+`\nTemps compté après 20 h 30 : ${dur(r.counted)}\nReprise : ${day(r.reprise)} à ${hm(r.reprise)}`;
 }
 
@@ -246,6 +259,7 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){S.iv.splice(+d.dataset.del,1);renderIvs();render()}
 });
+$('prev').addEventListener('click',()=>{S.prev=!S.prev;S.prevWhy=S.prev&&autoPrev()||null;renderTop();render()});
 $('off').addEventListener('click',()=>{S.off=!S.off;S.offWhy=S.off&&autoOff()||null;renderTop();render()});
 $('add').addEventListener('click',()=>{S.iv.push({d:'',f:''});renderIvs();render();$('ivs').lastElementChild.querySelector('select').focus()});
 $('reset').addEventListener('click',()=>{S={date:defDate(),iv:[{d:'',f:''}]};applyAuto();renderTop();renderIvs();render();$('msg').textContent='Prêt pour une nouvelle astreinte';setTimeout(()=>$('msg').textContent='',2500)});
